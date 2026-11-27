@@ -2951,5 +2951,7 @@
   "settings.agentOperations.access.description": "Permite que assistentes de IA locais leiam informações ou façam alterações no SnowDesktop pela interface de controle.",
   "largeIcon.epic": "Capa da Epic",
   "largeIcon.source.epic-local": "Cache local da Epic",
-  "largeIcon.source.epic-online": "Capa on-line da Epic"
+  "largeIcon.source.epic-online": "Capa on-line da Epic",
+  "app.menu.hide_icon_title": "Ocultar nome do ícone",
+  "app.menu.show_icon_title": "Mostrar nome do ícone"
 }

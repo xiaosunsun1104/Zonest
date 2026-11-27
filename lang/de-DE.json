@@ -2951,5 +2951,7 @@
   "settings.agentOperations.access.description": "Lokale KI-Assistenten können über die Steuerschnittstelle Informationen aus SnowDesktop lesen oder Änderungen vornehmen.",
   "largeIcon.epic": "Epic-Cover",
   "largeIcon.source.epic-local": "Lokaler Epic-Cache",
-  "largeIcon.source.epic-online": "Online-Cover von Epic"
+  "largeIcon.source.epic-online": "Online-Cover von Epic",
+  "app.menu.hide_icon_title": "Symbolnamen ausblenden",
+  "app.menu.show_icon_title": "Symbolnamen anzeigen"
 }

@@ -2951,5 +2951,7 @@
   "settings.agentOperations.access.description": "ローカルの AI アシスタントが制御インターフェイスを通じて SnowDesktop の情報を読み取ったり、変更を加えたりできます。",
   "largeIcon.epic": "Epic カバー",
   "largeIcon.source.epic-local": "Epic のローカルキャッシュ",
-  "largeIcon.source.epic-online": "Epic のオンラインカバー"
+  "largeIcon.source.epic-online": "Epic のオンラインカバー",
+  "app.menu.hide_icon_title": "アイコン名を非表示",
+  "app.menu.show_icon_title": "アイコン名を表示"
 }

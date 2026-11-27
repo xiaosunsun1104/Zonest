@@ -2951,5 +2951,7 @@
   "settings.agentOperations.access.description": "Autorisez les assistants IA locaux à lire des informations ou à modifier SnowDesktop via son interface de contrôle.",
   "largeIcon.epic": "Couverture Epic",
   "largeIcon.source.epic-local": "Cache Epic local",
-  "largeIcon.source.epic-online": "Couverture Epic en ligne"
+  "largeIcon.source.epic-online": "Couverture Epic en ligne",
+  "app.menu.hide_icon_title": "Masquer le nom de l’icône",
+  "app.menu.show_icon_title": "Afficher le nom de l’icône"
 }
