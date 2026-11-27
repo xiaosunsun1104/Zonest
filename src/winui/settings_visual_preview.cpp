@@ -5,6 +5,7 @@
 #include "icon_library_page_presenter.h"
 #include "settings/settings_search_catalog.h"
 #include "SettingsShell.xaml.h"
+#include "settings_presenter_controls.h"
 #include "icons/icon_appearance_rules.h"
 #include "icons/icon_control_source.h"
 #include "icons/icon_image_codec.h"
@@ -2447,6 +2448,31 @@ void Export(const std::filesystem::path& output, std::string_view selected, bool
                     throw std::runtime_error("restore changed the settings scroll position");
             }
             std::ofstream(output / L"restore.tsv") << "cycles\tretained-layout\tpage\tcontrols\tscroll\tsession\n3\tpassed\tpassed\tpassed\tpassed\tpassed\n";
+        }
+        if (page == SettingsPage::QuickNavigation && selected == key &&
+            expanded && focusId == "quickNav.defaultEngine")
+        {
+            const auto choice = PreviewControl<c::ComboBox>(
+                shell->FindName(L"PageCards").as<c::StackPanel>(), L"QuickNavigationDefaultEngine");
+            scrollPreviewElementIntoView(choice);
+            (void)choice.ApplyTemplate();
+            choice.IsDropDownOpen(true);
+            Settle(shell.as<x::FrameworkElement>());
+            if (!choice.IsDropDownOpen()) throw std::runtime_error("default search engine list closed before capture");
+            const auto surface = presenter_controls::FindOpenComboBoxSurface(choice);
+            if (!surface) throw std::runtime_error("default search engine popup template surface was not found");
+            std::ofstream detail(output / L"default-search-engine-popup.tsv");
+            detail << "brush\talpha\tred\tgreen\tblue\topacity\n";
+            if (const auto brush = surface.Background().try_as<x::Media::SolidColorBrush>())
+            {
+                const auto color = brush.Color();
+                detail << "solid\t" << static_cast<int>(color.A) << '\t'
+                       << static_cast<int>(color.R) << '\t' << static_cast<int>(color.G)
+                       << '\t' << static_cast<int>(color.B) << '\t' << brush.Opacity() << '\n';
+            }
+            savePreviewElement(surface, L"default-search-engine-popup.png");
+            choice.IsDropDownOpen(false);
+            Settle(shell.as<x::FrameworkElement>());
         }
         const double step = std::max(100., scroll.ViewportHeight() - 48.);
         for (unsigned tile = 0; tile < 64; ++tile)

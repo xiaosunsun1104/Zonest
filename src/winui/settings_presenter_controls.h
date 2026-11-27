@@ -37,6 +37,9 @@ inline constexpr double kSettingLabelMinWidth = 180.0;
 inline constexpr double kSettingColumnGap = 24.0;
 inline constexpr std::chrono::milliseconds kContinuousPreviewInterval{33};
 
+[[nodiscard]] muxc::Border FindOpenComboBoxSurface(const muxc::ComboBox& combo);
+void BindOpaqueComboBoxPopup(const muxc::ComboBox& combo);
+
 // A closed InfoBar hides its template but still participates in StackPanel
 // spacing unless the control itself is collapsed. Keep both states together.
 inline void BindInfoBarVisibility(const muxc::InfoBar& bar)
@@ -508,6 +511,7 @@ struct SettingRow
         if (layout->compact) layout->alignment = mux::HorizontalAlignment::Right;
         if (const auto toggle = control.try_as<muxc::ToggleSwitch>()) toggle.MinWidth(0.0);
         if (const auto check = control.try_as<muxc::CheckBox>()) check.MinWidth(0.0);
+        if (const auto combo = control.try_as<muxc::ComboBox>()) BindOpaqueComboBoxPopup(combo);
 
         muxc::ColumnDefinition labelColumn{};
         labelColumn.Width(mux::GridLengthHelper::FromValueAndType(

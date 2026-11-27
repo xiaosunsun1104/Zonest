@@ -3,10 +3,31 @@
 
 #include "number_box_update_rules.h"
 
+#include <winrt/Microsoft.UI.Dispatching.h>
+#include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
+
 namespace snowdesktop::winui::presenter_controls
 {
 namespace
 {
+bool PaintOpaqueComboBoxSurface(const muxc::ComboBox& combo)
+{
+    const bool dark = combo.ActualTheme() == mux::ElementTheme::Dark;
+    HIGHCONTRASTW highContrast{sizeof(highContrast)};
+    const bool useSystemColor = SystemParametersInfoW(
+        SPI_GETHIGHCONTRAST, sizeof(highContrast), &highContrast, 0) &&
+        (highContrast.dwFlags & HCF_HIGHCONTRASTON);
+    const COLORREF color = useSystemColor ? GetSysColor(COLOR_WINDOW)
+        : dark ? RGB(40, 40, 40) : RGB(249, 249, 249);
+    const muxm::SolidColorBrush brush{winrt::Windows::UI::Color{
+        255, GetRValue(color), GetGValue(color), GetBValue(color)}};
+    combo.Resources().Insert(winrt::box_value(L"ComboBoxDropDownBackground"), brush);
+    const auto surface = FindOpenComboBoxSurface(combo);
+    if (!surface) return false;
+    surface.Background(brush);
+    return true;
+}
+
 bool IsNumberBoxTextEditing(const muxc::NumberBox& number)
 {
     const auto root = number.XamlRoot();
@@ -22,6 +43,49 @@ bool IsNumberBoxTextEditing(const muxc::NumberBox& number)
     return false;
 }
 } // namespace
+
+muxc::Border FindOpenComboBoxSurface(const muxc::ComboBox& combo)
+{
+    // Resolve the part from this control's template before looking at the
+    // Island's popup list, which can omit windowed template popups.
+    if (const auto control = combo.try_as<muxc::IControlProtected>())
+    {
+        if (const auto border = control.GetTemplateChild(L"PopupBorder").try_as<muxc::Border>())
+            return border;
+        if (const auto popup = control.GetTemplateChild(L"Popup").try_as<muxc::Primitives::Popup>())
+            if (const auto border = popup.Child().try_as<muxc::Border>())
+                return border;
+    }
+    const auto root = combo.XamlRoot();
+    if (!root) return nullptr;
+    for (const auto& popup : muxm::VisualTreeHelper::GetOpenPopupsForXamlRoot(root))
+    {
+        const auto surface = popup.Child().try_as<muxc::Border>();
+        if (surface && surface.Name() == L"PopupBorder")
+            return surface;
+    }
+    return nullptr;
+}
+
+void BindOpaqueComboBoxPopup(const muxc::ComboBox& combo)
+{
+    const auto refresh = [](const auto& sender, const auto&) {
+        (void)PaintOpaqueComboBoxSurface(sender.template as<muxc::ComboBox>());
+    };
+    combo.Loaded(refresh);
+    combo.ActualThemeChanged(refresh);
+    combo.DropDownOpened([](const auto& sender, const auto&) {
+        const auto control = sender.template as<muxc::ComboBox>();
+        // The Island's native popup has its own visual tree. Set its actual
+        // surface so the template cannot fall back to in-app acrylic.
+        if (PaintOpaqueComboBoxSurface(control)) return;
+        if (const auto queue = control.DispatcherQueue())
+            (void)queue.TryEnqueue([weak = winrt::make_weak(control)] {
+                if (const auto opened = weak.get(); opened && opened.IsDropDownOpen())
+                    (void)PaintOpaqueComboBoxSurface(opened);
+            });
+    });
+}
 
 void SetNumberBoxValue(const muxc::NumberBox& number, double value)
 {

@@ -104,6 +104,8 @@ public:
                 AddRow(prefixes, typeKeys[i], prefixes_[i], [i](auto& value) {value.prefixes[i] = NavigationSettings{}.prefixes[i];});
             }
             Panel management; management.Spacing(8); management.Margin({0,16,0,0}); root_.Children().Append(management);
+            winrt::Microsoft::UI::Xaml::Automation::AutomationProperties::SetAutomationId(
+                defaultEngine_, L"QuickNavigationDefaultEngine");
             defaultEngine_.SelectionChanged([this](auto&&, auto&&) {
                 const int index = defaultEngine_.SelectedIndex();
                 if (!sync_ && index >= 0 && static_cast<size_t>(index) < values_.engines.size())
