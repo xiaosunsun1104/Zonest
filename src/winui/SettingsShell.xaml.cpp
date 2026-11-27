@@ -457,7 +457,6 @@ constexpr std::array kFallbackStrings{
     LocalizedFallback{"settings.general.advancedFeatures.unregistered", L"Not unlocked"},
     LocalizedFallback{"settings.general.advancedFeatures.checking", L"Checking Steam..."},
     LocalizedFallback{"settings.general.advancedFeatures.unavailable", L"Steam Bridge unavailable"},
-    LocalizedFallback{"settings.general.advancedFeatures.portable", L"Available with the Steam version"},
     LocalizedFallback{"settings.general.advancedFeatures.register", L"Unlock"},
     LocalizedFallback{"settings.general.advancedFeatures.unlock", L"Unlock"},
     LocalizedFallback{"settings.general.advancedFeatures.unlockRequired", L"Please unlock advanced features before enabling them."},

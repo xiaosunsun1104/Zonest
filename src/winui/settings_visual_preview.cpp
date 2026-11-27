@@ -1025,9 +1025,13 @@ void Export(const std::filesystem::path& output, std::string_view selected, bool
     general.probeHotkey = [](SettingsHostActions::HotkeyTarget, HotkeyChord, std::uint64_t,
         std::uint64_t, HotkeyAvailabilityCompletion complete) { complete(true, {}); };
     general.languageCatalog = [] { return std::vector<SettingsLanguageOption>{{"zh-CN", L"简体中文"}, {"en-US", L"English"}}; }; // l10n-allow: isolated bilingual preview fixture, not production UI text.
-    general.queryAdvancedFeatureStatus = [generalNotice] {
+    general.queryAdvancedFeatureStatus = [generalNotice,
+        portableWithoutBridge = disabled && selected == "general"] {
         GeneralAdvancedFeatureStatus status;
-        status.bridgeAvailable = status.cardVisible = true;
+        status.cardVisible = true;
+        if (portableWithoutBridge)
+            return status;
+        status.bridgeAvailable = true;
         const auto mode = generalNotice->mode;
         if (mode == GeneralNoticeFixture::Mode::Registered ||
             mode == GeneralNoticeFixture::Mode::StartupInstalled ||

@@ -284,7 +284,6 @@ struct GeneralPagePresenter::Impl
     bool dockEnabled = false;
     bool hasSnapshot = false;
     bool updatingControls = false;
-    bool advancedFeatureStoreAction = false;
     bool active = false;
     bool closed = false;
 
@@ -848,15 +847,9 @@ struct GeneralPagePresenter::Impl
             CommitGeneral([enabled](GeneralSettings& settings) { settings.steamShowRunningStatus = enabled; });
         });
         const auto registerClick = [this](const auto&, const auto&) {
-                if (closed || !active)
+                if (closed || !active || !actions.registerAdvancedFeatures)
                     return;
-                if (advancedFeatureStoreAction)
-                {
-                    if (actions.openAdvancedFeaturesStore)
-                        actions.openAdvancedFeaturesStore();
-                }
-                else if (actions.registerAdvancedFeatures)
-                    actions.registerAdvancedFeatures();
+                actions.registerAdvancedFeatures();
                 RefreshAdvancedFeatureStatus();
             };
         registerAdvancedFeaturesToken = registerAdvancedFeaturesButton.Click(registerClick);
@@ -1570,7 +1563,6 @@ struct GeneralPagePresenter::Impl
             ? mux::Visibility::Visible : mux::Visibility::Collapsed);
         if (!status.cardVisible)
         {
-            advancedFeatureStoreAction = false;
             registerAdvancedFeaturesButton.Visibility(
                 mux::Visibility::Collapsed);
             advancedFeatureNotice.Visibility(mux::Visibility::Collapsed);
@@ -1583,8 +1575,6 @@ struct GeneralPagePresenter::Impl
 
         std::string_view statusKey =
             "settings.general.advancedFeatures.unavailable";
-        std::string_view buttonKey =
-            "settings.general.advancedFeatures.register";
         bool showButton = false;
         bool buttonEnabled = false;
         bool showNotice = false;
@@ -1594,16 +1584,7 @@ struct GeneralPagePresenter::Impl
             "settings.general.advancedFeatures.reminder";
         auto severity = muxc::InfoBarSeverity::Informational;
 
-        advancedFeatureStoreAction = status.offerSteamStore &&
-            !status.registered && !status.bridgeAvailable;
-        if (advancedFeatureStoreAction)
-        {
-            statusKey = "settings.general.advancedFeatures.portable";
-            buttonKey = "settings.general.advancedFeatures.unlock";
-            showButton = true;
-            buttonEnabled = true;
-        }
-        else if (status.registered)
+        if (status.registered)
         {
             statusKey = "settings.general.advancedFeatures.registered";
             if (status.failure == GeneralAdvancedFeatureFailure::StorageError)
@@ -1700,10 +1681,6 @@ struct GeneralPagePresenter::Impl
             : "settings.general.advancedFeatures.availableAfterUnlock"));
         advancedFeatureUsage.Visibility(status.bridgeAvailable
             ? mux::Visibility::Visible : mux::Visibility::Collapsed);
-        registerAdvancedFeaturesButton.Content(
-            winrt::box_value(L(buttonKey)));
-        muxa::AutomationProperties::SetName(
-            registerAdvancedFeaturesButton, L(buttonKey));
         registerAdvancedFeaturesButton.Visibility(showButton
             ? mux::Visibility::Visible : mux::Visibility::Collapsed);
         registerAdvancedFeaturesButton.IsEnabled(buttonEnabled);

@@ -33,7 +33,6 @@
 #include "SettingsShell.xaml.h"
 #include "winui_runtime.h"
 #include "authoring_toolchain.h"
-#include "steam/steam_app_identity.h"
 #include "widget/runtime/widget_engine.h"
 #include "widget/settings/widget_settings_service.h"
 #include "widget/authoring/widget_author_preview.h"
@@ -2043,21 +2042,6 @@ struct SettingsWindowHost::Impl
             const auto state = weak.lock();
             return state && state->alive.load() && state->owner && state->owner->options.steamRoom
                 ? state->owner->options.steamRoom(command) : steam_room::Status{};
-        };
-        general.openAdvancedFeaturesStore = [weak]() {
-            const auto state = weak.lock();
-            if (!state || !state->alive.load() || !state->owner)
-                return;
-            const std::wstring uri = snowdesktop::SnowDesktopSteamStoreUrl();
-            if (reinterpret_cast<INT_PTR>(ShellExecuteW(
-                    state->owner->window, L"open", uri.c_str(), nullptr,
-                    nullptr, SW_SHOWNORMAL)) <= 32)
-            {
-                state->owner->ShowActionError(
-                    SettingsActionResult::Failure(
-                        state->owner->L(
-                            "settings.about.link.openFailed")));
-            }
         };
         general.onboarding.begin = [weak](std::uint64_t generation,
             usage_guide::Topic topic) {

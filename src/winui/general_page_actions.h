@@ -42,7 +42,6 @@ struct GeneralPageActions
     std::function<void(bool)> configureWindowSupport;
     std::function<GeneralAdvancedFeatureStatus()> queryAdvancedFeatureStatus;
     std::function<void()> registerAdvancedFeatures;
-    std::function<void()> openAdvancedFeaturesStore;
     std::function<steam_room::Status(steam_room::Command)> steamRoom;
 
     std::function<void(
