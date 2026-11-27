@@ -91,6 +91,7 @@ DesktopIcon* DesktopApp::HitTestIcon(POINT pt) const
         if (IsPendingMovedFile(di->parsingName, di->layoutKey)) continue;
         if (desktopIconsHidden_ && !IsRetainedLargeIcon(*di)) continue;
         RECT selRect = di->largeIcon ? GetLargeIconFrameRect(*di)
+            : di->IsTitleHidden() ? DesktopIcon::PointerBounds(*this, *di, di->bounds)
             : GetItemSelectionRect(di->bounds, di->selected);
         if (!PtInRect(&selRect, pt)) continue;
         if (!di->layoutKey.empty() &&

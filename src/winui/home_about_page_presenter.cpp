@@ -688,9 +688,12 @@ struct HomeAboutPagePresenter::Impl
     {
         if (closed)
             return;
-        const std::wstring version = applicationVersion.empty()
+        std::wstring_view displayVersion = applicationVersion;
+        if (displayVersion.ends_with(L".0"))
+            displayVersion.remove_suffix(2);
+        const std::wstring version = displayVersion.empty()
             ? L("settings.about.version.unknown", L"Version unavailable")
-            : L"SnowDesktop v" + applicationVersion;
+            : L"SnowDesktop v" + std::wstring(displayVersion);
         versionButton.Content(winrt::box_value(version));
         SetAutomation(versionButton, version,
             L("settings.page.debug.description",

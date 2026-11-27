@@ -52,6 +52,14 @@ RECT DesktopIcon::GetBounds() const
     return item_ ? item_->bounds : RECT{};
 }
 
+RECT DesktopIcon::PointerBounds(const DesktopApp& app,
+    const DesktopItem& item, RECT cell, int titleLines)
+{
+    if (!item.IsTitleHidden() || IsRectEmpty(&cell)) return cell;
+    const RECT iconRect = snowdesktop::FitIconToCell(cell, app.GetItemIconRect(cell, titleLines));
+    return snowdesktop::ResolveIconOnlyHighlightRect(cell, iconRect, app.GetItemLayoutScale(cell));
+}
+
 /**
  * @brief 覆盖设置图标边界矩形
  * @param bounds 新的边界矩形
@@ -122,7 +130,7 @@ void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool li
     bool centerIconVertically,
     int forcedIconSize)
 {
-    if (!app_ || !item_) return;
+    if (!app_ || !item_ || !context) return;
     if (rect.left >= rect.right || rect.top >= rect.bottom) return;
 
     if (item_->largeIcon && dynamic_cast<DesktopGrid*>(GetContainer()) && !quickNavLayout && !demoCollection &&
@@ -154,12 +162,17 @@ void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool li
         centerIconVertically && !quickNavLayout)
         iconRect = snowdesktop::ResolveVerticallyCenteredIconRect(
             rect, iconRect);
-    const RECT highlightRect = iconOnlyHighlight && !quickNavLayout
+    const bool titleless = item_->IsTitleHidden() && !quickNavLayout;
+    if (titleless) iconRect = snowdesktop::FitIconToCell(rect, iconRect);
+    const bool compactHighlight = !quickNavLayout && (iconOnlyHighlight || titleless);
+    const RECT highlightRect = compactHighlight
         ? snowdesktop::ResolveIconOnlyHighlightRect(
             rect, iconRect, app_->GetItemLayoutScale(rect))
         : rect;
 
-    const bool desktopHighlight = !quickNavLayout && !iconOnlyHighlight;
+    if (titleless)
+        context->PushAxisAlignedClip(app_->ToD2DRect(rect), D2D1_ANTIALIAS_MODE_ALIASED);
+    const bool desktopHighlight = !quickNavLayout && !compactHighlight;
     if (desktopHighlight)
         app_->DrawItemSelectionBackground(context, rect, state, lightTheme, alpha, componentTitleLines);
     if (hovered && !selected && !desktopHighlight)
@@ -171,8 +184,9 @@ void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool li
             radius,
             lightTheme ? D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.06f * alpha)
                        : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.08f * alpha),
-            lightTheme ? D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.12f * alpha)
-                       : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.20f * alpha));
+            titleless ? D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.0f) :
+            (lightTheme ? D2D1::ColorF(0.0f, 0.0f, 0.0f, 0.12f * alpha)
+                        : D2D1::ColorF(1.0f, 1.0f, 1.0f, 0.20f * alpha)));
     }
 
     const bool useDemoIdentity = demoCollection
@@ -184,7 +198,7 @@ void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool li
 
     if (selected && !dragged && !desktopHighlight)
     {
-        RECT sel = iconOnlyHighlight
+        RECT sel = compactHighlight
             ? highlightRect
             : (quickNavLayout
                 ? rect
@@ -243,6 +257,7 @@ void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool li
 
     if (!dragged && drawText)
         DrawTitle(context, rect, selected, alpha, lightTheme, demoCollection);
+    if (titleless) context->PopAxisAlignedClip();
 }
 
 void DesktopIcon::DrawTitle(ID2D1RenderTarget* context, RECT rect,

@@ -11,4 +11,9 @@ const wchar_t* ApplicationVersionWide() noexcept
 {
     return L"@SNOWDESKTOP_VERSION@";
 }
+
+const char* WidgetCompatibilityVersion() noexcept
+{
+    return "@SNOWDESKTOP_WIDGET_COMPATIBILITY_VERSION@";
+}
 }

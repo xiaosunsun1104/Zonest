@@ -5,6 +5,12 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${SNOWDESKTOP_VERSION_FILE}")
 file(READ "${SNOWDESKTOP_VERSION_FILE}" VERSION_JSON)
 string(JSON SNOWDESKTOP_VERSION GET "${VERSION_JSON}" "version")
+# A local build can reset its product version while keeping the same widget API.
+string(JSON SNOWDESKTOP_WIDGET_COMPATIBILITY_VERSION ERROR_VARIABLE widget_version_error
+    GET "${VERSION_JSON}" "widgetCompatibilityVersion")
+if(widget_version_error)
+    set(SNOWDESKTOP_WIDGET_COMPATIBILITY_VERSION "${SNOWDESKTOP_VERSION}")
+endif()
 
 file(READ
     "${CMAKE_SOURCE_DIR}/packaging/store-identity.json"

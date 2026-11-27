@@ -38,7 +38,7 @@ constexpr UINT kBridgeTimeoutExitCode = 6;
 bool RequiresNewerHost(const PackageManifest& manifest)
 {
     return !MeetsWidgetMinimumHostVersion(
-        snowdesktop::ApplicationVersion(), manifest.minHostVersion);
+        snowdesktop::WidgetCompatibilityVersion(), manifest.minHostVersion);
 }
 
 std::string MinimumHostVersionMessage(const PackageManifest& manifest,

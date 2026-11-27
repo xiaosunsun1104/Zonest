@@ -4,4 +4,5 @@ namespace snowdesktop
 {
 [[nodiscard]] const char* ApplicationVersion() noexcept;
 [[nodiscard]] const wchar_t* ApplicationVersionWide() noexcept;
+[[nodiscard]] const char* WidgetCompatibilityVersion() noexcept;
 }

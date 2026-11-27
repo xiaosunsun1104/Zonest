@@ -820,7 +820,7 @@ bool WidgetEngine::LoadWidget(const std::wstring& path,
         return false;
     }
     if (!snowdesktop::widget::MeetsWidgetMinimumHostVersion(
-            snowdesktop::ApplicationVersion(), pending.manifest.minHostVersion))
+            snowdesktop::WidgetCompatibilityVersion(), pending.manifest.minHostVersion))
     {
         markDeterministicFailure();
         RuntimeRecordError(widgetId, "Widget requires SnowDesktop " +

@@ -391,7 +391,7 @@ std::vector<snowdesktop::widget_menu::Entry> WidgetEngine::ListAvailableMenuEntr
                 Utf8ToWide(manifest.description),
                 Utf8ToWide(manifest.publisher),
                 snowdesktop::widget::MeetsWidgetMinimumHostVersion(
-                    snowdesktop::ApplicationVersion(), manifest.minHostVersion),
+                    snowdesktop::WidgetCompatibilityVersion(), manifest.minHostVersion),
                 manifest.hasManifest};
         });
 }

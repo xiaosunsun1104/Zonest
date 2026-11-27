@@ -212,7 +212,7 @@ int lua_SystemInfoV2(lua_State* L)
     lua_setfield(L, -2, "processArchitecture");
     lua_pushstring(L, NativeArchitectureName());
     lua_setfield(L, -2, "nativeArchitecture");
-    lua_pushstring(L, snowdesktop::ApplicationVersion());
+    lua_pushstring(L, snowdesktop::WidgetCompatibilityVersion());
     lua_setfield(L, -2, "hostVersion");
     lua_pushinteger(L, snowdesktop::widget::kHostApiVersion);
     lua_setfield(L, -2, "apiVersion");

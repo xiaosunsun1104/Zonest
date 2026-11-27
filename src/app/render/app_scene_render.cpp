@@ -84,13 +84,15 @@ void DesktopApp::DrawStaticBackground(
                 dragSession_.IsMoveAction() && di->selected)
                 continue;
 
+            const RECT hoverBounds = di->largeIcon ? di->bounds
+                : DesktopIcon::PointerBounds(*this, *di, di->bounds);
             const bool hovered = !desktopMarqueeActive && !mouseOverWidget &&
-                PtInRect(&di->bounds, lastMousePoint_) != FALSE;
+                PtInRect(&hoverBounds, lastMousePoint_) != FALSE;
             const bool selected = di->selected && !desktopMarqueeActive;
             const auto titleLayers =
                 snowdesktop::item_render_layer_rules::
                     ResolveTitleLayerPlan(selected);
-            if (titleLayers.drawInForeground && !di->largeIcon)
+            if (titleLayers.drawInForeground && !di->largeIcon && !di->IsTitleHidden())
             {
                 foregroundTitles.push_back(
                     { icon, di->bounds });

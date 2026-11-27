@@ -301,6 +301,7 @@ std::wstring DesktopApp::GetCollectionPopupFanLabel(size_t index) const
     const auto itemIndex = FindItemIndexByKey(keys[index]);
     if (itemIndex >= items_.size()) return {};
     const auto& item = items_[itemIndex];
+    if (item.IsTitleHidden()) return {};
     return ShouldUseDemoCollectionIdentity(widget)
         ? GetDemoCollectionIdentityTitle(*widget,
             item.layoutKey.empty() ? item.parsingName : item.layoutKey)
@@ -350,6 +351,11 @@ DesktopApp::GetCollectionPopupFanItem(const RECT& popup, size_t index, const Fol
     auto result = layout::ResolveFanItem(metrics, popup, position,
         CollectionPopupFanRootAbove(), mirrored);
     const std::wstring text = pendingFile ? pendingFile->DisplayName() : GetCollectionPopupFanLabel(index);
+    if (text.empty())
+    {
+        result.label = result.icon;
+        return result;
+    }
     if (auto* textLayout = GetCollectionPopupFanTextLayout(text, 10000.0f, 1000.0f, false))
     {
         textLayout->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
@@ -370,7 +376,19 @@ bool DesktopApp::HitTestCollectionPopupItem(const RECT& popup, size_t index, POI
         return IsCollectionPopupFanItemVisible(popup, index) &&
             snowdesktop::collection_popup_layout::FanItemContains(
                 GetCollectionPopupFanItem(popup, index), point);
-    const RECT item = GetCollectionPopupItemRect(popup, index);
+    RECT item = GetCollectionPopupItemRect(popup, index);
+    if (widget && widget->type != DesktopWidgetType::FolderMapping && !UsesCollectionPopupList(*widget))
+    {
+        const auto& keys = GetPopupItemKeysView(*widget);
+        const auto itemIndex = index < keys.size() ? FindItemIndexByKey(keys[index]) : items_.size();
+        if (itemIndex < items_.size())
+        {
+            const auto* titleSource = widget->type == DesktopWidgetType::Collection ||
+                widget->type == DesktopWidgetType::FileCategories ? widget : nullptr;
+            item = DesktopIcon::PointerBounds(*this, items_[itemIndex], item,
+                ResolveItemTitleLines(titleSource, true));
+        }
+    }
     RECT content = GetCollectionPopupContentRect(popup);
     if (const auto* motion = GetCollectionPopupResizeTransition())
         content = motion->Content(content, popup);

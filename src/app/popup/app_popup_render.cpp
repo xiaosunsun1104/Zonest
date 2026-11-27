@@ -867,10 +867,14 @@ void DesktopApp::DrawCollectionPopup(
                     item.layoutKey, content);
                 continue;
             }
-            bool hovered =
+            const auto* titleSource = widget.type == DesktopWidgetType::Collection ||
+                widget.type == DesktopWidgetType::FileCategories ? &widget : nullptr;
+            const RECT hoverBounds = DesktopIcon::PointerBounds(*this, items_[itemIndex], itemRect,
+                ResolveItemTitleLines(titleSource, true));
+            const bool hovered =
                 popupAnimation_.IsInteractive() &&
                 !items_[itemIndex].selected &&
-                PtInRect(&itemRect, lastMousePoint_);
+                PtInRect(&hoverBounds, lastMousePoint_);
             DesktopIcon icon(&items_[itemIndex], nullptr, this, true);
             const auto titleLayers =
                 snowdesktop::item_render_layer_rules::
@@ -880,8 +884,7 @@ void DesktopApp::DrawCollectionPopup(
                 items_[itemIndex].selected ? 2 : (hovered ? 1 : 0),
                 collectionPopupLightTheme_,
                 titleLayers.drawWithItem, false,
-                (widget.type == DesktopWidgetType::Collection || widget.type == DesktopWidgetType::FileCategories)
-                    ? &widget : nullptr);
+                titleSource);
         }
     }
     for (size_t i = firstItem; !privatePreview && i < endItem; ++i)

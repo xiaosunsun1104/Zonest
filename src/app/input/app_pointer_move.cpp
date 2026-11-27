@@ -1448,18 +1448,18 @@ void DesktopApp::OnMouseMoveAt(
                         InvalidateRect(hwnd_, nullptr, FALSE);
                 }
 
-                // Background hover uses the complete cell, with widget occlusion
-                // applied before comparing states. Crossing a widget edge inside
-                // the same cell must erase its previous icon highlight too.
+                // Compare the actual hover target after applying widget occlusion.
                 for (const auto& entry : items_oo_)
                 {
                     const auto* icon = dynamic_cast<const DesktopIcon*>(entry.get());
                     const auto* item = icon ? icon->GetDesktopItem() : nullptr;
                     if (!item || IsRectEmptyRect(item->bounds)) continue;
+                    const RECT hoverBounds = item->largeIcon ? item->bounds
+                        : DesktopIcon::PointerBounds(*this, *item, item->bounds);
                     const bool oldHovered = !oldMouseOverWidget &&
-                        PtInRect(&item->bounds, oldMouse);
+                        PtInRect(&hoverBounds, oldMouse);
                     const bool newHovered = !newMouseOverWidget &&
-                        PtInRect(&item->bounds, current);
+                        PtInRect(&hoverBounds, current);
                     if (oldHovered == newHovered) continue;
                     RECT dirty = item->largeIcon
                         ? GetLargeIconFrameRect(*item) : item->bounds;
@@ -1700,6 +1700,15 @@ void DesktopApp::OnMouseMoveAt(
                             if (!IntersectRect(&visible, &slotRect, &content))
                                 continue;
                             Item* item = slot->GetItem();
+                            if (auto* icon = dynamic_cast<DesktopIcon*>(item);
+                                icon && widgetData && !widgetData->listMode)
+                            {
+                                const auto* desktopItem = icon->GetDesktopItem();
+                                if (!desktopItem) continue;
+                                const RECT hoverBounds = DesktopIcon::PointerBounds(*this, *desktopItem,
+                                    slotRect, ResolveItemTitleLines(widgetData, widget->IsPopupHosted()));
+                                if (!PtInRect(&hoverBounds, point)) continue;
+                            }
                             const bool selectedNeedsHover =
                                 widgetData &&
                                 widgetData->type ==
@@ -1771,11 +1780,18 @@ void DesktopApp::OnMouseMoveAt(
                 if (!item->layoutKey.empty() &&
                     collectedKeysCache_.count(ToUpperInvariant(item->layoutKey)))
                     continue;
-                if (PtInRect(&item->bounds, point))
+                const RECT hoverBounds = item->largeIcon ? item->bounds
+                    : DesktopIcon::PointerBounds(*this, *item, item->bounds);
+                if (PtInRect(&hoverBounds, point))
+                {
+                    // Clear the previous frame's antialiased stroke too.
+                    RECT damage = item->largeIcon ? GetLargeIconFrameRect(*item) : hoverBounds;
+                    InflateRect(&damage, 2, 2);
                     return {
-                        item, item, 7, 0, false, nullptr, item->bounds,
+                        item, item, 7, 0, false, nullptr, damage,
                         snowdesktop::widget_composition_layer_rules::
                             PointerVisualLayer::Background };
+                }
             }
 
             return {};

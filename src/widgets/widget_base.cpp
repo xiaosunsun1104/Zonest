@@ -2880,7 +2880,13 @@ void ScrollingItemWidget::DrawMemberCells(ID2D1DeviceContext* context, RECT view
             }
             continue;
         }
-        const bool hovered = interactive && PtInRect(&cell, pointer);
+        RECT hoverBounds = cell;
+        if (!paint.privacy && !paint.listMode)
+            if (auto* icon = dynamic_cast<DesktopIcon*>(item))
+                if (const auto* desktopItem = icon->GetDesktopItem())
+                    hoverBounds = DesktopIcon::PointerBounds(*app_, *desktopItem,
+                        cell, app_->ResolveItemTitleLines(data_, IsPopupHosted()));
+        const bool hovered = interactive && PtInRect(&hoverBounds, pointer);
         if (paint.privacy || paint.listMode || item->IsSearchResult())
         {
             const auto presentation = item->GetMemberListPresentation();

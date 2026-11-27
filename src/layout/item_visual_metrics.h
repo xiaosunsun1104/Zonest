@@ -113,6 +113,15 @@ inline RECT ResolveCenteredIconRect(RECT bounds, int iconSize)
     return RECT{ left, top, left + size, top + size };
 }
 
+inline RECT FitIconToCell(RECT cell, RECT icon)
+{
+    if (IsRectEmpty(&cell)) return {};
+    if (icon.left >= cell.left && icon.top >= cell.top &&
+        icon.right <= cell.right && icon.bottom <= cell.bottom)
+        return icon;
+    return ResolveCenteredIconRect(cell, icon.right - icon.left);
+}
+
 inline RECT ResolveGridItemTitleRect(
     RECT bounds, int top, int height)
 {

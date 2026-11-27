@@ -160,6 +160,8 @@ public:
     std::wstring GetPath() const override;
     HBITMAP GetIconBitmap() const override;
     RECT GetBounds() const override;
+    static RECT PointerBounds(const DesktopApp& app, const DesktopItem& item,
+        RECT cell, int titleLines = 0);
     void SetBounds(RECT bounds) override;
     bool IsSelected() const override;
     void SetSelected(bool selected) override;
