@@ -2523,9 +2523,6 @@ struct SettingsWindowHost::Impl
             case HomeAboutCommand::CheckForUpdates:
                 request.action = SettingsHostActions::Action::CheckForUpdates;
                 break;
-            case HomeAboutCommand::OpenProject:
-                request.action = SettingsHostActions::Action::OpenProject;
-                break;
             case HomeAboutCommand::OpenLicense:
                 request.action = SettingsHostActions::Action::OpenLicense;
                 break;

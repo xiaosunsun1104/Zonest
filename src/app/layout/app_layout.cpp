@@ -1226,7 +1226,7 @@ bool DesktopApp::SaveLayoutSlots(bool notifyFailure, bool background)
         const auto* it = sorted[i];
         const bool includeGrid = it->largeIcon ||
             !widgetOwnedKeys.contains(ToUpperInvariant(it->layoutKey));
-        if (!includeGrid && !it->hideTitle) continue;
+        if (!includeGrid && !it->hideTitle.has_value()) continue;
         if (!firstItem) file << ",\n";
         firstItem = false;
         snowdesktop::layout_geometry_codec::WriteItem(file, *it, JsonEscapeUtf8, includeGrid);

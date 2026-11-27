@@ -420,7 +420,7 @@ void DesktopApp::ShowItemContextMenu(
     if (selectedCount == 1 && !menuItemKey.empty() && !keepQuickNavigationOpen &&
         !dockRenameAnchor && !dockEntryIndex && !dockFrequentItem && !dockApplicationItem)
         AppendMenuW(menu, MF_STRING, kContextToggleDesktopIconTitle,
-            items_[itemIndex].hideTitle ? _LW("app.menu.show_icon_title") :
+            items_[itemIndex].IsTitleHidden() ? _LW("app.menu.show_icon_title") :
                 _LW("app.menu.hide_icon_title"));
     if (!namespaceItem)
     {
@@ -1058,7 +1058,7 @@ void DesktopApp::ShowItemContextMenu(
         const auto index = FindItemIndexByKey(menuItemKey);
         if (index >= items_.size()) break;
         auto& item = items_[index];
-        item.hideTitle = !item.hideTitle;
+        item.hideTitle = !item.IsTitleHidden();
         RequestLayoutSave();
         InvalidateDragStaticScene();
         InvalidateCollectionPopupContent();

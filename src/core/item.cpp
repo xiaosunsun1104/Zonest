@@ -112,7 +112,7 @@ MemberListPresentation DesktopIcon::GetMemberListPresentation() const
     return {{item_->typeName, item_->modifiedTime, item_->fileSize, false, item_->isCut},
         item_->layoutKey, item_->layoutKey.empty() ? item_->parsingName : item_->layoutKey,
         item_->sysIconIndex, item_->iconIsMediaThumbnail,
-        !item_->hideTitle && (!app_ || !app_->IsRenamingItem(item_))};
+        !item_->IsTitleHidden() && (!app_ || !app_->IsRenamingItem(item_))};
 }
 
 void DesktopIcon::Draw(ID2D1RenderTarget* context, RECT rect, int state, bool lightTheme,
@@ -249,7 +249,7 @@ void DesktopIcon::DrawTitle(ID2D1RenderTarget* context, RECT rect,
     bool selected, float opacity, bool lightTheme,
     const DesktopWidget* demoCollection)
 {
-    if (!app_ || !item_ || !context || item_->hideTitle || app_->IsRenamingItem(item_)) return;
+    if (!app_ || !item_ || !context || item_->IsTitleHidden() || app_->IsRenamingItem(item_)) return;
     const bool useDemoIdentity = demoCollection
         ? app_->ShouldUseDemoCollectionIdentity(demoCollection)
         : app_->ShouldUseDemoIdentity(*item_);

@@ -624,7 +624,8 @@ void DesktopApp::DrawCollectionPopup(
         popupFanBackdropCandidates_.push_back({content, std::move(silhouette), bounds, radius, opacity});
     };
     const auto drawFanSlot = [&](size_t index, bool selected, bool cut, const auto& drawIcon,
-        std::wstring_view iconIdentity = {}, ID2D1Bitmap* glassBitmap = nullptr, const FolderEntry* pendingFile = nullptr) {
+        std::wstring_view iconIdentity = {}, ID2D1Bitmap* glassBitmap = nullptr, const FolderEntry* pendingFile = nullptr,
+        bool showTitle = true) {
         namespace layout = snowdesktop::collection_popup_layout;
         const auto pose = GetCollectionPopupFanItem(popupRect_, index, pendingFile);
         const bool action = !pendingFile && index == popupItemCount;
@@ -654,16 +655,18 @@ void DesktopApp::DrawCollectionPopup(
         PopupOpacityScope slotOpacity(ctx, true, iconOpacity);
         collectFanBackdrop(glassBitmap, pose.icon, iconPose, animation.opacity * iconOpacity);
 
-        // Only the filename has a small backing. The arc and its gaps stay transparent.
-        RECT shadow = pose.label;
-        OffsetRect(&shadow, 0, layout::ScaleDimension(2, popupMetrics.scale));
-        DrawD2DRoundedRectangle(ctx, shadow, 5.0f * popupMetrics.scale,
-            D2D1::ColorF(0, 0, 0, 0.16f), D2D1::ColorF(0, 0, 0, 0), 0);
-        const auto labelFill = selected ? D2D1::ColorF(0.16f, 0.43f, 0.82f, 0.95f) :
-            (collectionPopupLightTheme_ ? D2D1::ColorF(0.96f, 0.96f, 0.96f, hovered ? 0.96f : 0.86f) :
-                D2D1::ColorF(0.12f, 0.12f, 0.14f, hovered ? 0.88f : 0.72f));
-        DrawD2DRoundedRectangle(ctx, pose.label, 5.0f * popupMetrics.scale,
-            labelFill, D2D1::ColorF(0, 0, 0, 0), 0);
+        if (showTitle)
+        {
+            RECT shadow = pose.label;
+            OffsetRect(&shadow, 0, layout::ScaleDimension(2, popupMetrics.scale));
+            DrawD2DRoundedRectangle(ctx, shadow, 5.0f * popupMetrics.scale,
+                D2D1::ColorF(0, 0, 0, 0.16f), D2D1::ColorF(0, 0, 0, 0), 0);
+            const auto labelFill = selected ? D2D1::ColorF(0.16f, 0.43f, 0.82f, 0.95f) :
+                (collectionPopupLightTheme_ ? D2D1::ColorF(0.96f, 0.96f, 0.96f, hovered ? 0.96f : 0.86f) :
+                    D2D1::ColorF(0.12f, 0.12f, 0.14f, hovered ? 0.88f : 0.72f));
+            DrawD2DRoundedRectangle(ctx, pose.label, 5.0f * popupMetrics.scale,
+                labelFill, D2D1::ColorF(0, 0, 0, 0), 0);
+        }
         if (hovered || selected)
             DrawD2DRoundedRectangle(ctx, pose.icon, 7.0f * popupMetrics.scale,
                 D2D1::ColorF(1, 1, 1, selected ? 0.18f : 0.10f),
@@ -710,14 +713,17 @@ void DesktopApp::DrawCollectionPopup(
             DrawIconWithShadows(ctx, pose.icon, popupMetrics.scale, fanStrength,
                 [&](auto* drawing) { drawIcon(drawing, pose.icon); });
         }
-        const RECT textRect = layout::FanLabelTextRect(pose.label, popupMetrics.scale);
-        const auto text = pendingFile ? pendingFile->DisplayName() : GetCollectionPopupFanLabel(index);
-        auto* labelLayout = GetCollectionPopupFanTextLayout(text,
-            static_cast<float>(std::max<LONG>(1, textRect.right - textRect.left)),
-            static_cast<float>(std::max<LONG>(1, textRect.bottom - textRect.top)), true);
-        DrawD2DTextEllipsis(ctx, text, textRect,
-            fanTitleTextFormat_.Get(), selected ? D2D1::ColorF(D2D1::ColorF::White) : popupTextColor(1.0f),
-            DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true, labelLayout);
+        if (showTitle)
+        {
+            const RECT textRect = layout::FanLabelTextRect(pose.label, popupMetrics.scale);
+            const auto text = pendingFile ? pendingFile->DisplayName() : GetCollectionPopupFanLabel(index);
+            auto* labelLayout = GetCollectionPopupFanTextLayout(text,
+                static_cast<float>(std::max<LONG>(1, textRect.right - textRect.left)),
+                static_cast<float>(std::max<LONG>(1, textRect.bottom - textRect.top)), true);
+            DrawD2DTextEllipsis(ctx, text, textRect,
+                fanTitleTextFormat_.Get(), selected ? D2D1::ColorF(D2D1::ColorF::White) : popupTextColor(1.0f),
+                DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER, true, labelLayout);
+        }
         ctx->SetTransform(transform);
     };
     const auto drawFanItem = [&](size_t index, const auto& item, const DesktopItem* desktopItem, const FolderEntry* pendingFile = nullptr) {
@@ -748,7 +754,8 @@ void DesktopApp::DrawCollectionPopup(
                 DrawPlaceholderIcon(iconContext, item.sysIconIndex, iconRect, 1.0f);
             if (!demo && ShouldDrawShortcutArrow(item.isShortcut, item.isApplicationShortcut))
                 DrawShortcutArrowOverlay(iconContext, iconRect, 1.0f);
-        }, iconIdentity, custom ? custom : bitmap, pendingFile);
+        }, iconIdentity, custom ? custom : bitmap, pendingFile,
+            !desktopItem || !desktopItem->IsTitleHidden());
     };
     for (size_t i = firstItem; i < endItem; ++i)
     {
@@ -856,7 +863,8 @@ void DesktopApp::DrawCollectionPopup(
                         item.fileSize,
                         false,
                     },
-                    collectionPopupLightTheme_, !IsRenamingItem(&item), item.layoutKey, content);
+                    collectionPopupLightTheme_, !item.IsTitleHidden() && !IsRenamingItem(&item),
+                    item.layoutKey, content);
                 continue;
             }
             bool hovered =

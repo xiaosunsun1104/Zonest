@@ -33,7 +33,7 @@ struct ItemRecord
     int width = 1;
     int height = 1;
     std::optional<LargeIconConfig> largeIcon;
-    bool hideTitle = false;
+    std::optional<bool> hideTitle;
 };
 
 struct MissingItemRecord

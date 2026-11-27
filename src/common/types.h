@@ -65,7 +65,7 @@ struct LayoutRecord
     std::optional<snowdesktop::LargeIconConfig> largeIcon;
     bool hasGrid = false;
     int legacySlot = -1;
-    bool hideTitle = false;
+    std::optional<bool> hideTitle;
 };
 
 /**
@@ -201,7 +201,7 @@ struct DesktopItem
     GridCell gridCell;
     GridSpan gridSpan;
     std::optional<snowdesktop::LargeIconConfig> largeIcon;
-    bool hideTitle = false;
+    std::optional<bool> hideTitle;
     bool selected = false;
     bool shortcutArrow = false;
     bool isShortcut = false;
@@ -210,6 +210,11 @@ struct DesktopItem
     bool iconIsMediaThumbnail = false;
     bool isCut = false;
     IconState iconState = IconState::Loading;
+
+    [[nodiscard]] bool IsTitleHidden() const noexcept
+    {
+        return hideTitle.value_or(isApplicationShortcut);
+    }
 
     DesktopItem() = default;
 

@@ -1393,13 +1393,17 @@ bool DesktopApp::OnIconLoaded(WPARAM /*wParam*/, LPARAM lParam)
                 matched = true;
                 if (result->sysIconIndex >= 0) item.sysIconIndex = result->sysIconIndex;
                 if (!result->typeName.empty()) item.typeName = result->typeName;
+                const bool wasTitleHidden = item.IsTitleHidden();
                 snowdesktop::shell_icon_request::ApplyPresentation(item, result->phase,
                     result->isShortcut, result->isApplicationShortcut);
                 if (result->phase == IconLoadPhase::Shortcut) item.shortcutTarget = result->shortcutTarget;
+                const bool titleVisibilityChanged = wasTitleHidden != item.IsTitleHidden();
+                if (titleVisibilityChanged && item.largeIcon)
+                    InvalidateRect(hwnd_, nullptr, FALSE);
                 const bool arrow = ShouldDrawShortcutArrow(item.isShortcut, item.isApplicationShortcut);
                 const bool drawsArrow = arrow && (item.iconBitmap || item.iconState != IconState::Loading);
                 iconChanged = (incomingBitmap && item.iconBitmap == incomingBitmap) || systemIconChanged ||
-                    previousArrow != arrow || drewArrow != drawsArrow;
+                    previousArrow != arrow || drewArrow != drawsArrow || titleVisibilityChanged;
                 if (iconChanged || typeChanged || classificationChanged)
                     changedDesktopItem = &item;
                 if (result->phase == IconLoadPhase::Phase1)

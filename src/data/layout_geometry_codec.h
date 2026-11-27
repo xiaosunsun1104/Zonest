@@ -33,7 +33,8 @@ void WriteItem(std::ostream& file, const DesktopItem& item, Escape escape, bool 
             << ", \"w\": " << std::max(1, item.gridSpan.columns) << ", \"h\": " << std::max(1, item.gridSpan.rows)
             << ", \"slot\": " << item.slot;
     if (item.largeIcon) file << ", \"largeIcon\": " << EncodeLargeIconConfig(*item.largeIcon);
-    if (item.hideTitle) file << ", \"hideTitle\": true";
+    if (item.hideTitle.has_value())
+        file << ", \"hideTitle\": " << (*item.hideTitle ? "true" : "false");
     file << " }";
 }
 

@@ -197,7 +197,7 @@ inline void ApplyLoadedLayout(DesktopItem& item, const LayoutRecord* record)
     item.gridCell = {};
     item.gridSpan = {1, 1};
     item.largeIcon.reset();
-    item.hideTitle = record && record->hideTitle;
+    item.hideTitle = record ? record->hideTitle : std::nullopt;
     item.slot = -1;
     if (!record || !record->hasGrid) return;
     item.gridCell = record->cell;

@@ -31,9 +31,7 @@ struct Section
 
 struct LinkEntry
 {
-    HomeAboutLink target = HomeAboutLink::SourceRepository;
-    std::string labelKey;
-    std::wstring fallback;
+    HomeAboutLink target{};
     muxc::HyperlinkButton button{nullptr};
     winrt::event_token clickToken{};
 };
@@ -104,18 +102,13 @@ struct HomeAboutPagePresenter::Impl
     muxc::ToggleSwitch advancedToggle{nullptr};
     winrt::event_token advancedToken{};
     Section introductionSection;
-    Section authorSection;
     Section copyrightSection;
-    Section profileSection;
-    Section projectSection;
-    Section communitySection;
     Section versionSection;
     Section thirdPartySection;
     Section dataSection;
     Section fontSection;
     Section referenceSection;
     muxc::TextBlock introductionText{nullptr};
-    muxc::TextBlock authorText{nullptr};
     muxc::TextBlock copyrightText{nullptr};
     muxc::TextBlock licenseText{nullptr};
     std::vector<LinkEntry> links;
@@ -228,24 +221,6 @@ struct HomeAboutPagePresenter::Impl
         return std::wstring(fallback);
     }
 
-    muxc::HyperlinkButton AddLink(
-        const muxc::StackPanel& parent,
-        HomeAboutLink target,
-        std::string labelKey,
-        std::wstring fallback)
-    {
-        LinkEntry entry;
-        entry.target = target;
-        entry.labelKey = std::move(labelKey);
-        entry.fallback = std::move(fallback);
-        entry.button = muxc::HyperlinkButton{};
-        entry.button.HorizontalAlignment(mux::HorizontalAlignment::Left);
-        entry.button.UseSystemFocusVisuals(true);
-        parent.Children().Append(entry.button);
-        links.push_back(std::move(entry));
-        return links.back().button;
-    }
-
     void AddAttribution(
         const Section& section,
         HomeAboutLink target,
@@ -259,7 +234,13 @@ struct HomeAboutPagePresenter::Impl
         muxc::StackPanel heading;
         heading.Orientation(muxc::Orientation::Horizontal);
         heading.Spacing(8.0);
-        (void)AddLink(heading, target, {}, std::move(label));
+        muxc::HyperlinkButton button;
+        button.HorizontalAlignment(mux::HorizontalAlignment::Left);
+        button.UseSystemFocusVisuals(true);
+        button.Content(winrt::box_value(label));
+        SetAutomation(button, label, HomeAboutLinkUri(target));
+        heading.Children().Append(button);
+        links.push_back({target, button});
         muxc::TextBlock licenseTextBlock = MakeBodyText(0.68);
         licenseTextBlock.Text(std::move(license));
         licenseTextBlock.VerticalAlignment(mux::VerticalAlignment::Center);
@@ -289,39 +270,12 @@ struct HomeAboutPagePresenter::Impl
         introductionText = MakeBodyText(0.78);
         introductionSection.content.Children().Append(introductionText);
 
-        InitializeSection(authorSection, cardStyle, aboutRoot);
-        authorText = MakeBodyText();
-        authorText.Text(L"逍遥飘雪（郭云哲）"); // l10n-allow: fixed author name
-        authorSection.content.Children().Append(authorText);
-
         InitializeSection(copyrightSection, cardStyle, aboutRoot);
+        copyrightSection.title.Visibility(mux::Visibility::Collapsed);
         copyrightText = MakeBodyText(0.78);
         licenseText = MakeBodyText(0.78);
         copyrightSection.content.Children().Append(copyrightText);
         copyrightSection.content.Children().Append(licenseText);
-
-        InitializeSection(profileSection, cardStyle, aboutRoot);
-        (void)AddLink(profileSection.content,
-            HomeAboutLink::Bilibili, {}, L"Bilibili");
-        (void)AddLink(profileSection.content,
-            HomeAboutLink::AuthorGitHub, {}, L"GitHub");
-        (void)AddLink(profileSection.content,
-            HomeAboutLink::Douyin, "app.settings.douyin", L"Douyin");
-        (void)AddLink(profileSection.content,
-            HomeAboutLink::Xiaohongshu,
-            "app.settings.xiaohongshu", L"Xiaohongshu");
-
-        InitializeSection(projectSection, cardStyle, aboutRoot);
-        (void)AddLink(projectSection.content,
-            HomeAboutLink::SourceRepository, {}, L"GitHub");
-        (void)AddLink(projectSection.content,
-            HomeAboutLink::OfficialWebsite,
-            "settings.about.officialWebsite", L"Official website");
-
-        InitializeSection(communitySection, cardStyle, aboutRoot);
-        (void)AddLink(communitySection.content,
-            HomeAboutLink::QqGroup,
-            "app.settings.join_qq", L"Join QQ Group: 976422547");
 
         InitializeSection(versionSection, cardStyle, aboutRoot);
         versionSection.title.Visibility(mux::Visibility::Collapsed);
@@ -369,16 +323,12 @@ struct HomeAboutPagePresenter::Impl
             L"Copyright (c) TranslucentTB contributors",
             L"Modified for SnowDesktop from upstream commit 322e2b7");
 
-        // Version/update and support are the frequent About-page tasks.
-        // Keep legal notices available in one explicitly named disclosure.
         aboutRoot.Children().Clear();
-        for (const auto& section : {versionSection.root, introductionSection.root,
-                 projectSection.root, communitySection.root, authorSection.root,
-                 profileSection.root, copyrightSection.root})
-            aboutRoot.Children().Append(section);
+        aboutRoot.Children().Append(versionSection.root);
+        aboutRoot.Children().Append(introductionSection.root);
         muxc::StackPanel creditGroups;
         creditGroups.Spacing(24);
-        for (const auto* section : {&thirdPartySection, &dataSection,
+        for (const auto* section : {&copyrightSection, &thirdPartySection, &dataSection,
                  &fontSection, &referenceSection})
         {
             section->surface.Padding({0, 0, 0, 0});
@@ -829,23 +779,13 @@ struct HomeAboutPagePresenter::Impl
         if (closed)
             return;
         advancedRow.SetText(L("modules.showAdvanced"), L("modules.showAdvancedDescription"));
-        credits.Header(winrt::box_value(L("settings.about.licensesAndCredits", L"Third-party notices and credits")));
+        credits.Header(winrt::box_value(L("app.settings.copyright", L"Copyright & License")));
 
         SetSectionTitle(introductionSection,
             "app.settings.about_snowdesktop", L"About SnowDesktop");
         introductionText.Text(L("app.settings.about_description"));
-        SetSectionTitle(authorSection,
-            "app.settings.author", L"Author");
-        SetSectionTitle(copyrightSection,
-            "app.settings.copyright", L"Copyright & License");
         copyrightText.Text(L("app.settings.copyright_notice"));
         licenseText.Text(L("app.settings.license_notice"));
-        SetSectionTitle(profileSection,
-            "app.settings.personal_homepages", L"Personal Profiles");
-        SetSectionTitle(projectSection,
-            "app.settings.project_url", L"Project URL");
-        SetSectionTitle(communitySection,
-            "app.settings.community", L"Community");
         SetSectionTitle(versionSection,
             "app.settings.version", L"Version");
         versionRow.SetText(L("app.settings.version", L"Version"));
@@ -858,13 +798,6 @@ struct HomeAboutPagePresenter::Impl
         SetSectionTitle(referenceSection,
             "app.settings.reference_programs",
             L"Referenced and Adapted Projects");
-        for (LinkEntry& link : links)
-        {
-            const std::wstring text = L(link.labelKey, link.fallback);
-            link.button.Content(winrt::box_value(text));
-            SetAutomation(link.button, text, HomeAboutLinkUri(link.target));
-        }
-
         SetSectionTitle(logSection, "settings.debug.logs.title", L"Detailed logs");
         logHelp.Text(L("settings.debug.logs.description"));
         allLogsRow.SetText(L("settings.debug.logs.all"));
@@ -1026,17 +959,8 @@ struct HomeAboutPagePresenter::Impl
     {
         if (page == SettingsPage::About)
         {
-            const auto link = [&](HomeAboutLink target) -> mux::FrameworkElement {
-                for (const auto& entry : links)
-                    if (entry.target == target) return entry.button;
-                return versionButton;
-            };
             if (focusId == "about.showAdvancedSettings") return advancedToggle;
-            if (focusId == "about.profile") return link(HomeAboutLink::Bilibili);
-            if (focusId == "about.project") return link(HomeAboutLink::SourceRepository);
-            if (focusId == "about.website") return link(HomeAboutLink::OfficialWebsite);
-            if (focusId == "about.community") return link(HomeAboutLink::QqGroup);
-            if (focusId == "about.thirdparty") return link(HomeAboutLink::EverythingSdk);
+            if (focusId == "about.thirdparty") return credits;
             return versionButton;
         }
         if (page == SettingsPage::Debug)

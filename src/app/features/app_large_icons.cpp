@@ -672,7 +672,7 @@ void DesktopApp::DrawLargeIcon(ID2D1RenderTarget* context, const DesktopItem& it
     view.animations = snowdesktop::animation::RuntimeAnimationsEnabled();
     view.neutral = IsLightContentTheme() ? 0xc9ced6u : 0x414751u;
     const bool demo = ShouldUseDemoIdentity(item);
-    const auto name = item.hideTitle ? std::wstring{} :
+    const auto name = item.IsTitleHidden() ? std::wstring{} :
         demo ? GetDemoIdentityTitle(item.layoutKey) : item.name;
     view.name = name; view.selected = item.selected;
     if (const auto runtime = largeIconRuntime_.find(item.layoutKey); runtime != largeIconRuntime_.end())

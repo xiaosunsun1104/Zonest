@@ -19,22 +19,14 @@ private:
     bool unlocked_ = false;
 };
 
-/** Every external link from the legacy About page, without raw URLs in UI. */
+/** Third-party attribution links shown in About. */
 enum class HomeAboutLink : std::uint8_t
 {
-    Bilibili,
-    AuthorGitHub,
-    Douyin,
-    Xiaohongshu,
-    // Value 4 belonged to the retired release-repository link.
-    SourceRepository = 5,
-    QqGroup,
     EverythingSdk,
     DearImGui,
     Lua,
     PinyinData,
     TranslucentTb,
-    OfficialWebsite,
     Yasb,
     MiSans, HarmonyOsSans,
 };
@@ -44,22 +36,6 @@ enum class HomeAboutLink : std::uint8_t
 {
     switch (link)
     {
-    case HomeAboutLink::OfficialWebsite:
-        return L"https://snowdesktop.com/";
-    case HomeAboutLink::Bilibili:
-        return L"https://space.bilibili.com/32837853";
-    case HomeAboutLink::AuthorGitHub:
-        return L"https://github.com/FreeFallingSnow/";
-    case HomeAboutLink::Douyin:
-        return L"https://www.douyin.com/user/"
-               L"MS4wLjABAAAA-O94bwF3BK2sj9JOwM2R2zRlTOiYf4BbaSyIF9DZPyM";
-    case HomeAboutLink::Xiaohongshu:
-        return L"https://www.xiaohongshu.com/user/profile/"
-               L"6819eed7000000000403bf0e";
-    case HomeAboutLink::SourceRepository:
-        return L"https://github.com/FreeFallingSnow/SnowDesktop";
-    case HomeAboutLink::QqGroup:
-        return L"https://qm.qq.com/q/HyazkCIRig";
     case HomeAboutLink::EverythingSdk:
         return L"https://www.voidtools.com/support/everything/sdk/";
     case HomeAboutLink::DearImGui:
@@ -83,8 +59,7 @@ enum class HomeAboutCommand : std::uint8_t
 {
     CheckForUpdates,
     // Value 1 belonged to the removed network-update cancellation.
-    OpenProject = 2,
-    OpenLicense,
+    OpenLicense = 3,
     OpenThirdPartyNotices,
 };
 

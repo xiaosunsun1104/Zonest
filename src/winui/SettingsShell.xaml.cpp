@@ -534,8 +534,6 @@ constexpr std::array kFallbackStrings{
     LocalizedFallback{"settings.backup.directory.description", L"Open the current SnowDesktop data directory."},
     LocalizedFallback{"settings.about.version", L"Version and updates"},
     LocalizedFallback{"settings.about.version.description", L"Check the installed version and update status."},
-    LocalizedFallback{"settings.about.project", L"Project and licenses"},
-    LocalizedFallback{"settings.about.project.description", L"Open project links and license information."},
     LocalizedFallback{"settings.about.thirdparty", L"Third-party notices"},
     LocalizedFallback{"settings.about.thirdparty.description", L"Review third-party software information."},
     LocalizedFallback{"settings.developer.overrides", L"Development overrides"},
@@ -3331,8 +3329,7 @@ void SettingsShell::RenderPageCards(bool forcePageCards)
         {
             PageCards().Children().Append(homeAboutPage_->AboutContent());
             for (const std::string_view focusId : {
-                     "about.version", "about.profile", "about.project",
-                     "about.community", "about.thirdparty", "about.showAdvancedSettings"})
+                     "about.version", "about.thirdparty", "about.showAdvancedSettings"})
             {
                 RegisterFocusTarget(std::string(focusId),
                     homeAboutPage_->FocusTarget(
