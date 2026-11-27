@@ -1150,7 +1150,6 @@
     "settings.general.advancedFeatures.unregistered": "未アンロック",
     "settings.general.advancedFeatures.checking": "Steam を確認しています…",
     "settings.general.advancedFeatures.unavailable": "Steam Bridge を利用できません",
-    "settings.general.advancedFeatures.portable": "Steam 版で利用可能",
     "settings.general.advancedFeatures.register": "解除",
     "settings.general.advancedFeatures.unlock": "アンロック",
     "settings.general.advancedFeatures.unlockRequired": "高度な機能を有効にするには、先にアンロックしてください。",

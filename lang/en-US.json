@@ -1150,7 +1150,6 @@
     "settings.general.advancedFeatures.unregistered": "Not unlocked",
     "settings.general.advancedFeatures.checking": "Checking Steam…",
     "settings.general.advancedFeatures.unavailable": "Steam Bridge unavailable",
-    "settings.general.advancedFeatures.portable": "Available with the Steam version",
     "settings.general.advancedFeatures.register": "Unlock",
     "settings.general.advancedFeatures.unlock": "Unlock",
     "settings.general.advancedFeatures.unlockRequired": "Please unlock advanced features before enabling them.",

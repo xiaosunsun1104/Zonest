@@ -1150,7 +1150,6 @@
     "settings.general.advancedFeatures.unregistered": "未解鎖",
     "settings.general.advancedFeatures.checking": "正在檢查 Steam…",
     "settings.general.advancedFeatures.unavailable": "Steam Bridge 無法使用",
-    "settings.general.advancedFeatures.portable": "可透過 Steam 版解鎖",
     "settings.general.advancedFeatures.register": "解鎖",
     "settings.general.advancedFeatures.unlock": "解鎖",
     "settings.general.advancedFeatures.unlockRequired": "請解鎖後啟用進階功能",

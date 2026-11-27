@@ -1150,7 +1150,6 @@
     "settings.general.advancedFeatures.unregistered": "잠금 해제되지 않음",
     "settings.general.advancedFeatures.checking": "Steam 확인 중…",
     "settings.general.advancedFeatures.unavailable": "Steam Bridge를 사용할 수 없음",
-    "settings.general.advancedFeatures.portable": "Steam 버전에서 이용 가능",
     "settings.general.advancedFeatures.register": "잠금 해제",
     "settings.general.advancedFeatures.unlock": "잠금 해제",
     "settings.general.advancedFeatures.unlockRequired": "고급 기능을 활성화하려면 먼저 잠금을 해제하세요.",
