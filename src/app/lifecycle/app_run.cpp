@@ -351,8 +351,7 @@ bool LaunchSteamWorkshopPublisher(
 
 snowdesktop::winui::GeneralAdvancedFeatureStatus
 ToGeneralAdvancedFeatureStatus(
-    const snowdesktop::steam_entitlement::Snapshot& source,
-    snowdesktop::deployment::RuntimeDeploymentKind deploymentKind)
+    const snowdesktop::steam_entitlement::Snapshot& source)
 {
     using SourceFailure = snowdesktop::steam_entitlement::Failure;
     using SourceState = snowdesktop::steam_entitlement::State;
@@ -366,8 +365,6 @@ ToGeneralAdvancedFeatureStatus(
     target.validUntil = source.validUntil;
     target.connectionProblem = source.connectionProblem;
     target.errorDetail = Utf8ToWide(source.errorDetail);
-    target.cardVisible = source.registered || source.bridgeAvailable ||
-        deploymentKind == snowdesktop::deployment::RuntimeDeploymentKind::Portable;
     switch (source.state)
     {
     case SourceState::BridgeUnavailable:
@@ -1000,9 +997,7 @@ int DesktopApp::Run(HINSTANCE instance, int showCommand)
     };
     settingsHostOptions.advancedFeatureStatus = [this]() {
         return steamEntitlementService_
-            ? ToGeneralAdvancedFeatureStatus(
-                  steamEntitlementService_->Current(),
-                  snowdesktop::deployment::GetRuntimeDeploymentContext().kind)
+            ? ToGeneralAdvancedFeatureStatus(steamEntitlementService_->Current())
             : snowdesktop::winui::GeneralAdvancedFeatureStatus{};
     };
     settingsHostOptions.registerAdvancedFeatures = [this]() {
@@ -2142,8 +2137,7 @@ snowdesktop::SettingsSearchIndexInput DesktopApp::BuildSettingsSearchInput()
         input.developerToolsVisible = generalSettings_.widgetDeveloperToolsEnabled;
         input.debugVisible = snowdesktop::debug_profile::Enabled() || !initializationExperimentDirectory_.empty();
         snowdesktop::PopulateSettingsSearchCatalog(input, [](std::string_view key) {return std::wstring(_LW(std::string(key).c_str()));},
-            steamEntitlementService_ && ToGeneralAdvancedFeatureStatus(steamEntitlementService_->Current(),
-                snowdesktop::deployment::GetRuntimeDeploymentContext().kind).cardVisible,
+            false,
             snowdesktop::StatusBarSupportsSystemQuickSettings(),
             CurrentPersonalization().contextMenuStyle,
             snowdesktop::ResolveBarSettingsAvailability(generalSettings_.dockEnabled, dockSettings_, generalSettings_.statusBar, GetSystemMetrics(SM_CMONITORS)).anyMerged,

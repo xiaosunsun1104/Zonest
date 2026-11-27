@@ -65,7 +65,7 @@ void InitializeCard(
     card.title.TextWrapping(mux::TextWrapping::Wrap);
     presenter_controls::InitializeSettingsGroup(card.root,
         withHeading ? card.title.as<mux::FrameworkElement>() : nullptr, card.content, style, !withHeading);
-    page.Children().Append(card.root);
+    if (page) page.Children().Append(card.root);
 }
 
 mux::FrameworkElement FindDisclosurePart(
@@ -408,7 +408,7 @@ struct GeneralPagePresenter::Impl
         });
         windowSupportCard.content.Children().Append(windowSupportExpander);
 
-        InitializeCard(advancedFeaturesCard, cardStyle, root, false);
+        InitializeCard(advancedFeaturesCard, cardStyle, nullptr, false);
         advancedFeaturesCard.content.Children().Clear();
         advancedFeatureExpander = muxc::Expander{};
         advancedFeatureExpander.HorizontalAlignment(mux::HorizontalAlignment::Stretch);
@@ -663,13 +663,6 @@ struct GeneralPagePresenter::Impl
         languageCombo.MaxWidth(520.0);
         languageRow.Initialize(languageCombo);
         languageCard.content.Children().Append(languageRow.root);
-
-        uint32_t advancedFeaturesIndex = 0;
-        if (root.Children().IndexOf(advancedFeaturesCard.root, advancedFeaturesIndex))
-        {
-            root.Children().RemoveAt(advancedFeaturesIndex);
-            root.Children().Append(advancedFeaturesCard.root);
-        }
 
         InitializeCard(steamRoomCard, cardStyle, root, false);
         steamRoomSummary = muxc::TextBlock{};
@@ -1559,10 +1552,12 @@ struct GeneralPagePresenter::Impl
             status = actions.queryAdvancedFeatureStatus();
         steamPresenceRow.root.Visibility(status.bridgeAvailable ? mux::Visibility::Visible : mux::Visibility::Collapsed);
 
-        advancedFeaturesCard.root.Visibility(status.cardVisible
-            ? mux::Visibility::Visible : mux::Visibility::Collapsed);
+        const auto rows = root.Children();
+        uint32_t cardIndex = 0;
+        const bool mounted = rows.IndexOf(advancedFeaturesCard.root, cardIndex);
         if (!status.cardVisible)
         {
+            if (mounted) rows.RemoveAt(cardIndex);
             registerAdvancedFeaturesButton.Visibility(
                 mux::Visibility::Collapsed);
             advancedFeatureNotice.Visibility(mux::Visibility::Collapsed);
@@ -1571,6 +1566,14 @@ struct GeneralPagePresenter::Impl
             advancedFeatureInfoFlyout.Hide();
             advancedFeatureUpdateFlyout.Hide();
             return;
+        }
+        if (!mounted)
+        {
+            uint32_t roomIndex = rows.Size();
+            if (rows.IndexOf(steamRoomCard.root, roomIndex))
+                rows.InsertAt(roomIndex, advancedFeaturesCard.root);
+            else
+                rows.Append(advancedFeaturesCard.root);
         }
 
         std::string_view statusKey =
@@ -1898,10 +1901,13 @@ void GeneralPagePresenter::RegisterFocusTargets(
         {"general.startup", "general.autoStart"});
     registerAliases(impl_->steamPresenceToggle, {"general.steamRunningStatus"});
     registerAliases(impl_->steamRoomRow.root, {"general.steamRoom"});
-    registerAliases(impl_->steamRoomToggle, {"general.steamRoom.toggle"});
     registerAliases(impl_->windowSupportExpander, {"general.windowSupport"});
-    registerAliases(impl_->advancedFeatureExpander,
-        {"general.advancedFeatures", "general.advancedFeatures.unlockRequired"});
+    if (impl_->advancedFeaturesCard.root.Parent())
+    {
+        registerAliases(impl_->steamRoomToggle, {"general.steamRoom.toggle"});
+        registerAliases(impl_->advancedFeatureExpander,
+            {"general.advancedFeatures", "general.advancedFeatures.unlockRequired"});
+    }
     registerAliases(impl_->softwareDesktopToggle,
         {"desktop.softwareDesktop", "general.softwareDesktop"});
     registerAliases(impl_->softwareDesktopHotkeyToggle,
@@ -1965,7 +1971,8 @@ mux::FrameworkElement GeneralPagePresenter::FocusTarget(std::string_view focusId
         {
             return impl_->steamRoomRow.root;
         }
-        if (impl_->steamRoomFeatureRow.Visibility() == mux::Visibility::Visible)
+        if (impl_->advancedFeaturesCard.root.Parent() &&
+            impl_->steamRoomFeatureRow.Visibility() == mux::Visibility::Visible)
         {
             if (reveal) impl_->advancedFeatureExpander.IsExpanded(true);
             return impl_->steamRoomToggle;

@@ -4120,7 +4120,7 @@ bool SettingsWindowHost::Open(const SettingsRoute& route)
     {
         // Opening settings is asynchronous; unlocking may have finished meanwhile.
         const auto status = impl_->options.advancedFeatureStatus();
-        if (status.bridgeAvailable && !status.registered)
+        if (status.cardVisible && status.bridgeAvailable && !status.registered)
         {
             (void)impl_->shell->ShowInfoForGeneration(snapshot->generation,
                 shell_impl::SettingsShellInfoSeverity::Informational,

@@ -987,9 +987,8 @@ void Export(const std::filesystem::path& output, std::string_view selected, bool
     shell->SetLocalizer([](std::string_view key) { return std::wstring(_LW(std::string(key).c_str())); });
     shell->SetConditionalPagesVisible(true, true);
     shell->SetWidgetSettingsService(&widgets);
-    // The default preview shows a satisfied advanced-feature card. The
-    // general-notices render switches this fixture through every dormant
-    // warning/error variant so production notice layout is captured in place.
+    // The retired card is used only by the dedicated notice and Steam room
+    // diagnostics. The normal preview matches the settings window.
     struct GeneralNoticeFixture
     {
         enum class Mode
@@ -1011,24 +1010,26 @@ void Export(const std::filesystem::path& output, std::string_view selected, bool
         Mode mode = Mode::Registered;
     };
     const auto generalNotice = std::make_shared<GeneralNoticeFixture>();
+    const bool steamRoomPreview = focusId == "general.steamRoom" || focusId == "general.steamRoom.toggle";
     GeneralPageActions general;
-    if (focusId == "general.steamRoom" || focusId == "general.steamRoom.toggle")
+    if (steamRoomPreview)
         general.steamRoom = [shown = focusId == "general.steamRoom"](steam_room::Command) {
             if (!shown) return steam_room::Status{steam_room::Phase::Idle};
             return steam_room::Status{steam_room::Phase::Waiting, steam_room::Failure::None, false, true, true};
         };
-    general.onboarding.settingsIndex = [] {
+    general.onboarding.settingsIndex = [generalNotices, steamRoomPreview] {
         SettingsSearchIndexInput index; index.developerToolsVisible = index.debugVisible = true;
-        PopulateSettingsSearchCatalog(index, [](std::string_view key) { return std::wstring(_LW(std::string(key).c_str())); }, true, true);
+        PopulateSettingsSearchCatalog(index, [](std::string_view key) { return std::wstring(_LW(std::string(key).c_str())); },
+            generalNotices || steamRoomPreview, true);
         return index.staticSettings;
     };
     general.probeHotkey = [](SettingsHostActions::HotkeyTarget, HotkeyChord, std::uint64_t,
         std::uint64_t, HotkeyAvailabilityCompletion complete) { complete(true, {}); };
     general.languageCatalog = [] { return std::vector<SettingsLanguageOption>{{"zh-CN", L"简体中文"}, {"en-US", L"English"}}; }; // l10n-allow: isolated bilingual preview fixture, not production UI text.
-    general.queryAdvancedFeatureStatus = [generalNotice,
+    general.queryAdvancedFeatureStatus = [generalNotice, showRetiredCard = generalNotices || steamRoomPreview,
         portableWithoutBridge = disabled && selected == "general"] {
         GeneralAdvancedFeatureStatus status;
-        status.cardVisible = true;
+        status.cardVisible = showRetiredCard;
         if (portableWithoutBridge)
             return status;
         status.bridgeAvailable = true;
