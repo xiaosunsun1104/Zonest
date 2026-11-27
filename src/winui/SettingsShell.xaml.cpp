@@ -3531,6 +3531,13 @@ void SettingsShell::ApplyModuleRestrictions()
         const auto element = weak.get(); if (!element) continue;
         const auto control = element.try_as<muxc::Control>(); if (!control) continue;
         bool disable = false;
+        if (!snowdesktop::runtime_modules::AvailableInThisBuild(Module::Taskbar) &&
+            ((id.starts_with("taskbar.") && id != "taskbar.systemSettings") ||
+                id == "desktopStyle.taskbar.displayMode" || id == "dock.suppressSystemTaskbar"))
+        {
+            restrictControl(control);
+            continue;
+        }
         if (!runtimeModulePolicy_.Allows(Module::Taskbar) && (id == "taskbar.displayMode" || id == "desktopStyle.taskbar.displayMode" || id == "taskbar.suppressSystemTaskbar" || id == "taskbar.autoHide" || id == "dock.suppressSystemTaskbar"))
         {
             if (const auto combo = control.try_as<muxc::ComboBox>(); combo && combo.Items().Size() > 2)

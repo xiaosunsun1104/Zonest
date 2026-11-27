@@ -214,7 +214,7 @@ private:
         });
         sync_.push_back([this, acrylic] { acrylic.IsOn(value_.acrylicEnabled); });
         Row(sections_.material, "app.settings.acrylic_noise", acrylic, [](auto& value) { value.acrylicEnabled = false; }, [](auto const& value) { return value.glassEnabled; });
-        Number(sections_.material, "app.settings.blur_radius", &PersonalizationSettings::glassBlurRadius, 4, 48, 1, 1, L"px", [](auto const& value) { return value.glassEnabled; });
+        Number(sections_.material, "app.settings.blur_radius", &PersonalizationSettings::glassBlurRadius, 0, 48, 1, 1, L"px", [](auto const& value) { return value.glassEnabled; });
         c::ComboBox theme; theme.HorizontalAlignment(x::HorizontalAlignment::Right);
         theme.Items().Append(winrt::box_value(L("app.settings.light"))); theme.Items().Append(winrt::box_value(L("app.settings.dark")));
         theme.SelectionChanged([weak, theme](auto const&, auto const&) { if (auto self = weak.lock()) self->Apply([&](auto& value) { value.contentTheme = std::clamp(theme.SelectedIndex(), 0, 1); }, true); });

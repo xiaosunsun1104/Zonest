@@ -82,7 +82,8 @@ struct RuntimeModulesPagePresenter::Impl
             card.button.Click([weak, i](const auto&, const auto&) {
                 const auto gate = weak.lock(); if (!gate || !gate->owner) return;
                 auto& self = *gate->owner;
-                if (!self.active || !self.actions.updateGeneral) return;
+                if (!self.active || !self.actions.updateGeneral ||
+                    !m::AvailableInThisBuild(static_cast<m::Module>(i))) return;
                 const bool allow = !self.policy.allowed[i];
                 self.actions.updateGeneral(self.generation, SettingsUpdateMode::PreviewAndCommit,
                     [i, allow](GeneralSettings& settings) { settings.runtimeModules.allowed[i] = allow; });
@@ -121,8 +122,13 @@ struct RuntimeModulesPagePresenter::Impl
             card.purpose.Text(L(Key(i, "purpose")));
             card.impact.Text(L(kImpactKeys[i]));
             card.expander.Header(winrt::box_value(L("modules.compatibilityDetails")));
-            card.button.Content(winrt::box_value(L(policy.allowed[i] ? "modules.disable" : "modules.allow")));
-            x::Automation::AutomationProperties::SetName(card.button, L(Key(i, "name")) + L" · " + L(policy.allowed[i] ? "modules.disable" : "modules.allow"));
+            const auto module = static_cast<m::Module>(i);
+            const bool available = m::AvailableInThisBuild(module);
+            const auto action = !available ? "modules.disabled" :
+                policy.Allows(module) ? "modules.disable" : "modules.allow";
+            card.button.IsEnabled(available);
+            card.button.Content(winrt::box_value(L(action)));
+            x::Automation::AutomationProperties::SetName(card.button, L(Key(i, "name")) + L" · " + L(action));
         }
     }
     void Refresh()
@@ -142,7 +148,7 @@ struct RuntimeModulesPagePresenter::Impl
             for (const auto& status : snapshot.modules)
             {
                 const auto i = static_cast<std::size_t>(status.module);
-                if (i >= self.cards.size() || status.allowed != self.policy.allowed[i]) continue;
+                if (i >= self.cards.size() || status.allowed != self.policy.Allows(status.module)) continue;
                 auto& card = self.cards[i];
                 const char* state = !status.allowed ? (status.active ? "modules.stopping" : "modules.disabled") :
                     status.error == ERROR_SYSTEM_INTEGRITY_POLICY_VIOLATION ? "modules.dllBlockedByPolicy" :

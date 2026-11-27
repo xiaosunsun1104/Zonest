@@ -202,7 +202,7 @@ inline constexpr auto Fields<PersonalizationSettings> = std::to_array<Descriptio
     {"cornerRadius", "Sets host panel corner curvature in logical units before per-surface scaling and geometry clamps."},
     {"contextMenuStyle", "Selects the Windows menu appearance. 0 is opaque Win11 following system light or dark, 1 and 2 are Win11 light and dark, 3 and 4 are opaque Win11 light and dark, 5 and 6 are Win10 light and dark, 7 is Win11 following the system theme, and 8 is Win10 following the system theme."},
     {"glassEnabled", "Requests the glass material in the custom surface appearance. The active preset and host support determine the actual rendering."},
-    {"glassBlurRadius", "Sets the blur radius for the glass material when the surface uses it."},
+    {"glassBlurRadius", "Sets blur from 0 to 48 pixels inside surfaces using the glass material. Zero shows a clear backdrop under the panel tint."},
     {"acrylicEnabled", "Requests acrylic in the custom surface appearance. The resolved material and surface support determine whether acrylic is used."},
     {"contentTheme", "Selects foreground colors separately from material. 0 is dark foreground theme mode and 1 is light foreground theme mode."},
     {"panelGradient", "Specifies custom background paint stops, angle and interval where the surface supports custom gradients."},

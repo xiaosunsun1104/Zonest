@@ -72,6 +72,18 @@
     <MakeDir Directories="$(IntDir)Unmerged;$(IntDir)Merged;$(GeneratedFilesDir);$(XamlGeneratedOutputPath)" />
   </Target>
 
+  <!-- The SDK's mdmerge reads UTF-8 response files using the ANSI code page.
+       Project-relative inputs keep non-ASCII checkout directories out of it. -->
+  <Target Name="SnowDesktopUseRelativeMdMergeInputs"
+          AfterTargets="GetCppWinRTMdMergeInputs"
+          Condition="'@(CppWinRTMdMergeInputs)' != ''">
+    <ItemGroup>
+      <_SnowDesktopRelativeWinMd Include="$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '%(CppWinRTMdMergeInputs.FullPath)'))" />
+      <CppWinRTMdMergeInputs Remove="@(CppWinRTMdMergeInputs)" />
+      <CppWinRTMdMergeInputs Include="@(_SnowDesktopRelativeWinMd)" />
+    </ItemGroup>
+  </Target>
+
   <!-- AppContainerApplication.targets normally schedules this pass for a
        XAML project.  SnowDesktop deliberately remains a desktop Win32
        project, so attach the WinUI package's markup pass directly. -->

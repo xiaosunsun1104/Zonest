@@ -354,7 +354,9 @@ bool DecodeItems(const JsonValue& root, Document& document,
             !ReadInteger(object, "w", path + ".w",
                 record.width, error) ||
             !ReadInteger(object, "h", path + ".h",
-                record.height, error))
+                record.height, error) ||
+            !ReadBoolean(object, "hideTitle", path + ".hideTitle",
+                record.hideTitle, error))
         {
             return false;
         }

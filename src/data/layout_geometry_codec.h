@@ -12,6 +12,7 @@ LayoutRecord RestoreItem(const layout_storage::ItemRecord& saved, Decode decode,
 {
     LayoutRecord record;
     record.largeIcon = saved.largeIcon;
+    record.hideTitle = saved.hideTitle;
     if (saved.page && saved.column && saved.row)
     {
         record.cell = {decode(*saved.page), *saved.column, *saved.row};
@@ -23,14 +24,16 @@ LayoutRecord RestoreItem(const layout_storage::ItemRecord& saved, Decode decode,
 }
 
 template<class Escape>
-void WriteItem(std::ostream& file, const DesktopItem& item, Escape escape)
+void WriteItem(std::ostream& file, const DesktopItem& item, Escape escape, bool includeGrid = true)
 {
-    file << "    { \"key\": \"" << escape(item.layoutKey)
-        << "\", \"page\": \"" << escape(item.gridCell.pageId)
-        << "\", \"x\": " << item.gridCell.column << ", \"y\": " << item.gridCell.row
-        << ", \"w\": " << std::max(1, item.gridSpan.columns) << ", \"h\": " << std::max(1, item.gridSpan.rows)
-        << ", \"slot\": " << item.slot;
+    file << "    { \"key\": \"" << escape(item.layoutKey) << "\"";
+    if (includeGrid)
+        file << ", \"page\": \"" << escape(item.gridCell.pageId) << "\""
+            << ", \"x\": " << item.gridCell.column << ", \"y\": " << item.gridCell.row
+            << ", \"w\": " << std::max(1, item.gridSpan.columns) << ", \"h\": " << std::max(1, item.gridSpan.rows)
+            << ", \"slot\": " << item.slot;
     if (item.largeIcon) file << ", \"largeIcon\": " << EncodeLargeIconConfig(*item.largeIcon);
+    if (item.hideTitle) file << ", \"hideTitle\": true";
     file << " }";
 }
 

@@ -1454,6 +1454,8 @@ bool ApplySystemTaskbarBackdrop(bool hookEnabled, bool defaultEnabled,
     const std::vector<SystemTaskbarTargetAppearance>& targets, bool appearanceEnabled,
     bool suppressTaskbar)
 {
+    namespace modules = snowdesktop::runtime_modules;
+    if (!modules::AvailableInThisBuild(modules::Module::Taskbar)) return true;
     return GetTaskbarBackdropController().Apply(hookEnabled, defaultEnabled,
         appearance, targets, appearanceEnabled, suppressTaskbar);
 }

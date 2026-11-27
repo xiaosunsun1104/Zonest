@@ -214,9 +214,12 @@ function Copy-SnowDesktopDeploymentPayload {
 function Find-SnowDesktopWindowsSdkTool {
     param([Parameter(Mandatory = $true)][string]$Name)
 
-    $kitsRoot = (Get-ItemProperty `
-        -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots" `
-        -Name KitsRoot10).KitsRoot10
+    $kitsRoot = $env:CMAKE_WINDOWS_KITS_10_DIR
+    if ([string]::IsNullOrWhiteSpace($kitsRoot)) {
+        $kitsRoot = (Get-ItemProperty `
+            -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots" `
+            -Name KitsRoot10).KitsRoot10
+    }
     $binRoot = Join-Path $kitsRoot "bin"
     $versionDirectories = @(
         [System.IO.Directory]::EnumerateDirectories($binRoot) |

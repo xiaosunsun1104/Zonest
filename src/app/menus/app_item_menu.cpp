@@ -26,7 +26,11 @@
 #include "desktop/folder_mapping_visibility_rules.h"
 #include "app/shell/shell_icon_request.h"
 
-namespace { constexpr UINT kContextNamespaceActionFirst = 42000; }
+namespace
+{
+constexpr UINT kContextToggleDesktopIconTitle = 41075;
+constexpr UINT kContextNamespaceActionFirst = 42000;
+}
 
 // Desktop-item and Shell-backed context menus.
 
@@ -413,6 +417,11 @@ void DesktopApp::ShowItemContextMenu(
     if (!searchResultMenu && selectedCount == 1 && canFile)
         AppendWebsiteIconMenu(menu, itemPath);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    if (selectedCount == 1 && !menuItemKey.empty() && !keepQuickNavigationOpen &&
+        !dockRenameAnchor && !dockEntryIndex && !dockFrequentItem && !dockApplicationItem)
+        AppendMenuW(menu, MF_STRING, kContextToggleDesktopIconTitle,
+            items_[itemIndex].hideTitle ? _LW("app.menu.show_icon_title") :
+                _LW("app.menu.hide_icon_title"));
     if (!namespaceItem)
     {
         AppendMenuW(menu,
@@ -581,6 +590,7 @@ void DesktopApp::ShowItemContextMenu(
         snowdesktop::menu_fluent_glyphs::kInfo,
         MenuIconFont::FluentRegular);
     SetMenuItemIcon(menu, kContextRenameCommand, L"");
+    SetMenuItemIcon(menu, kContextToggleDesktopIconTitle, L"\uE8D2");
     SetMenuItemIcon(menu, kContextCutCommand, L"");
     SetMenuItemIcon(menu, kContextCopyCommand, L"");
     SetMenuItemIcon(menu, kContextDeleteCommand, L"");
@@ -1043,6 +1053,19 @@ void DesktopApp::ShowItemContextMenu(
             applyDockFolderDisplayChange();
         }
         break;
+    case kContextToggleDesktopIconTitle:
+    {
+        const auto index = FindItemIndexByKey(menuItemKey);
+        if (index >= items_.size()) break;
+        auto& item = items_[index];
+        item.hideTitle = !item.hideTitle;
+        RequestLayoutSave();
+        InvalidateDragStaticScene();
+        InvalidateCollectionPopupContent();
+        InvalidateFloatingPopupWindow(false);
+        InvalidateRect(hwnd_, nullptr, FALSE);
+        break;
+    }
     case kContextRenameCommand:
         itemIndex = static_cast<int>(FindItemIndexByKey(menuItemKey));
         if (itemIndex < 0 || static_cast<size_t>(itemIndex) >= items_.size()) break;

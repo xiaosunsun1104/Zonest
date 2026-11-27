@@ -1,7 +1,11 @@
 if (MSVC)
-    cmake_host_system_information(RESULT WINDOWS_KITS_ROOT QUERY WINDOWS_REGISTRY
-        "HKLM/SOFTWARE/Microsoft/Windows Kits/Installed Roots"
-        VALUE "KitsRoot10" VIEW 32_64)
+    if (NOT "$ENV{CMAKE_WINDOWS_KITS_10_DIR}" STREQUAL "")
+        file(TO_CMAKE_PATH "$ENV{CMAKE_WINDOWS_KITS_10_DIR}" WINDOWS_KITS_ROOT)
+    else()
+        cmake_host_system_information(RESULT WINDOWS_KITS_ROOT QUERY WINDOWS_REGISTRY
+            "HKLM/SOFTWARE/Microsoft/Windows Kits/Installed Roots"
+            VALUE "KitsRoot10" VIEW 32_64)
+    endif()
     file(GLOB CPPWINRT_CANDIDATES
         "${WINDOWS_KITS_ROOT}/bin/*/x64/cppwinrt.exe")
     list(SORT CPPWINRT_CANDIDATES COMPARE NATURAL ORDER DESCENDING)

@@ -11,7 +11,7 @@ std::array<std::atomic<unsigned>, kCount> active{};
 bool Policy::Allows(Module module) const noexcept
 {
     const auto index = static_cast<std::size_t>(module);
-    return index < kCount && allowed[index];
+    return AvailableInThisBuild(module) && allowed[index];
 }
 
 std::uint64_t Revision(Module module) noexcept
@@ -20,13 +20,15 @@ std::uint64_t Revision(Module module) noexcept
 bool Allowed(Module module) noexcept
 {
     const auto index = static_cast<unsigned>(module);
-    return index < kCount && (policyMask.load(std::memory_order_acquire) & (1u << index)) != 0;
+    return AvailableInThisBuild(module) &&
+        (policyMask.load(std::memory_order_acquire) & (1u << index)) != 0;
 }
 
 void Apply(const Policy& policy) noexcept
 {
     std::uint32_t mask = 0;
-    for (std::size_t i = 0; i < kCount; ++i) if (policy.allowed[i]) mask |= 1u << i;
+    for (std::size_t i = 0; i < kCount; ++i)
+        if (policy.Allows(static_cast<Module>(i))) mask |= 1u << i;
     const auto previous = policyMask.exchange(mask, std::memory_order_acq_rel);
     if (previous != mask)
     {

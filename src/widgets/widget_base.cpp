@@ -824,6 +824,7 @@ bool WidgetContainer::HitResizeHandle(POINT pt) const
         return snowdesktop::single_cell_widget::HitArc(
             snowdesktop::single_cell_widget::ResolveArc(GetSingleCellIconRect(), GetCellScale()), pt);
     RECT r = GetResizeHandleRect();
+    if (!IsRectEmpty(&r)) InflateRect(&r, Cu(5.0f), Cu(5.0f));
     return PtInRect(&r, pt) != FALSE;
 }
 

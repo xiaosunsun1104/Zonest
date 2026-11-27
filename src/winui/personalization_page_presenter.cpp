@@ -514,7 +514,7 @@ struct PersonalizationPagePresenter::Impl
             0.0, 100.0, 1.0, 0.01);
         InitializeContinuousControl(blurRadius,
             &PersonalizationSettings::glassBlurRadius,
-            4.0, 48.0, 1.0, 1.0);
+            0.0, 48.0, 1.0, 1.0);
         SetUnit(widgetAlpha, L"%");
         SetUnit(borderAlpha, L"%");
         SetUnit(borderWidth, L"px");

@@ -170,6 +170,7 @@ inline void PreserveRuntime(DesktopItem& item, DesktopItem& previous)
     item.gridCell = previous.gridCell;
     item.gridSpan = previous.gridSpan;
     item.largeIcon = previous.largeIcon;
+    item.hideTitle = previous.hideTitle;
     item.slot = previous.slot;
     item.bounds = previous.bounds;
     if (item.sysIconIndex < 0 || previous.sysIconIndex < 0 ||
@@ -196,6 +197,7 @@ inline void ApplyLoadedLayout(DesktopItem& item, const LayoutRecord* record)
     item.gridCell = {};
     item.gridSpan = {1, 1};
     item.largeIcon.reset();
+    item.hideTitle = record && record->hideTitle;
     item.slot = -1;
     if (!record || !record->hasGrid) return;
     item.gridCell = record->cell;

@@ -37,7 +37,7 @@ template<class Visit> void VisitPanelAppearanceFields(Visit visit)
     visit("borderWidth", &PersonalizationSettings::widgetBorderWidth, .5, 4.);
     visit("highlightWidth", &PersonalizationSettings::widgetEdgeHighlightWidth, .5, 4.);
     visit("highlightStrength", &PersonalizationSettings::widgetEdgeHighlightStrength, 0., 1.);
-    visit("blurRadius", &PersonalizationSettings::glassBlurRadius, 4., 48.);
+    visit("blurRadius", &PersonalizationSettings::glassBlurRadius, 0., 48.);
     visit("cornerRadius", &PersonalizationSettings::cornerRadius, 0., 100.);
 }
 template<class Visit> void VisitPanelAppearanceFlags(Visit visit)

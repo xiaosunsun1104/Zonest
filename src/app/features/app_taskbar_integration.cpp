@@ -353,9 +353,11 @@ bool DesktopApp::RefreshSystemTaskbarShellUiState()
 bool DesktopApp::RefreshSystemTaskbarAppearance(
     bool forceWindowScan, bool skipUnchangedWindowState)
 {
+    namespace modules = snowdesktop::runtime_modules;
+    if (!modules::AvailableInThisBuild(modules::Module::Taskbar))
+        return true;
     snowdesktop::performance::Scope trace("shared.taskbar", "refresh");
     {
-        namespace modules = snowdesktop::runtime_modules;
         const bool protectWinKey = modules::Allowed(modules::Module::StartMenu) &&
             modules::Allowed(modules::Module::Taskbar) &&
             snowdesktop::dock_settings_rules::ProtectWinKeyStart(

@@ -1048,6 +1048,7 @@ bool DesktopApp::SaveLayoutSlots(bool notifyFailure, bool background)
             record.cell = item.gridCell;
             record.span = item.gridSpan;
             record.largeIcon = item.largeIcon;
+            record.hideTitle = item.hideTitle;
             record.hasGrid = true;
             record.legacySlot = item.slot;
             layoutRecords_[item.layoutKey] = record;
@@ -1223,10 +1224,12 @@ bool DesktopApp::SaveLayoutSlots(bool notifyFailure, bool background)
     for (size_t i = 0; i < sorted.size(); ++i)
     {
         const auto* it = sorted[i];
-        if (widgetOwnedKeys.count(ToUpperInvariant(it->layoutKey)) && !it->largeIcon) continue;
+        const bool includeGrid = it->largeIcon ||
+            !widgetOwnedKeys.contains(ToUpperInvariant(it->layoutKey));
+        if (!includeGrid && !it->hideTitle) continue;
         if (!firstItem) file << ",\n";
         firstItem = false;
-        snowdesktop::layout_geometry_codec::WriteItem(file, *it, JsonEscapeUtf8);
+        snowdesktop::layout_geometry_codec::WriteItem(file, *it, JsonEscapeUtf8, includeGrid);
     }
     if (!firstItem) file << "\n";
     file << "  ],\n  \"widgets\": [\n";

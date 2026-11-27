@@ -1213,7 +1213,8 @@ public:
         const bool dockCommitted = HasSettingsDomain(domains, SettingsDomain::Dock);
         const bool generalCommitted = HasSettingsDomain(domains, SettingsDomain::General);
         bool taskbarMovedToBottom = false;
-        if (dockCommitted)
+        if (dockCommitted && snowdesktop::runtime_modules::AvailableInThisBuild(
+                snowdesktop::runtime_modules::Module::Taskbar))
         {
             const bool autoHideChanged =
                 app_.dockSettings_.systemTaskbarAutoHide !=
@@ -1519,6 +1520,9 @@ public:
             break;
         case Action::RetrySystemTaskbarAutoHide:
         {
+            if (!snowdesktop::runtime_modules::AvailableInThisBuild(
+                    snowdesktop::runtime_modules::Module::Taskbar))
+                break;
             if (!app_.dockSettings_.systemTaskbarAutoHide &&
                 !ShouldSuppressSystemTaskbar(app_.dockSettings_, app_.generalSettings_.dockEnabled))
                 break;
@@ -2311,7 +2315,7 @@ void DesktopApp::ApplyQuickNavigationAppearance()
         generalSettings_.quickNavTheme, true, &generalSettings_.globalQuickNavigationAppearance);
     quickNavigation_->lightTheme = appearance.contentTheme == 1;
     quickNavigation_->glassTheme = appearance.glassEnabled;
-    quickNavigation_->blurRadius = std::clamp(appearance.glassBlurRadius, 4.0f, 48.0f);
+    quickNavigation_->blurRadius = std::clamp(appearance.glassBlurRadius, 0.0f, 48.0f);
     quickNavigation_->appearance = appearance;
     if (quickNavigation_->hwnd && IsWindow(quickNavigation_->hwnd))
         UpdateQuickNavigationBackdrop();

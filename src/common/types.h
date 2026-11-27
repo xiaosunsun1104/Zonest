@@ -65,6 +65,7 @@ struct LayoutRecord
     std::optional<snowdesktop::LargeIconConfig> largeIcon;
     bool hasGrid = false;
     int legacySlot = -1;
+    bool hideTitle = false;
 };
 
 /**
@@ -200,6 +201,7 @@ struct DesktopItem
     GridCell gridCell;
     GridSpan gridSpan;
     std::optional<snowdesktop::LargeIconConfig> largeIcon;
+    bool hideTitle = false;
     bool selected = false;
     bool shortcutArrow = false;
     bool isShortcut = false;
@@ -229,6 +231,7 @@ struct DesktopItem
           gridCell(std::move(other.gridCell)),
           gridSpan(other.gridSpan),
           largeIcon(std::move(other.largeIcon)),
+          hideTitle(other.hideTitle),
           selected(other.selected),
           shortcutArrow(other.shortcutArrow),
           isShortcut(other.isShortcut),
@@ -268,6 +271,7 @@ struct DesktopItem
             gridCell = std::move(other.gridCell);
             gridSpan = other.gridSpan;
             largeIcon = std::move(other.largeIcon);
+            hideTitle = other.hideTitle;
             selected = other.selected;
             shortcutArrow = other.shortcutArrow;
             isShortcut = other.isShortcut;
