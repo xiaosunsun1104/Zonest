@@ -786,7 +786,7 @@ struct HomeAboutPagePresenter::Impl
         credits.Header(winrt::box_value(L("app.settings.copyright", L"Copyright & License")));
 
         SetSectionTitle(introductionSection,
-            "app.settings.about_snowdesktop", L"About 桌辑");
+            "app.settings.about_snowdesktop", L"About Zhuoji");
         introductionText.Text(L("app.settings.about_description"));
         copyrightText.Text(L("app.settings.copyright_notice"));
         licenseText.Text(L("app.settings.license_notice"));

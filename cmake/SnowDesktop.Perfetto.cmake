@@ -8,6 +8,42 @@ if(NOT SNOWDESKTOP_PERFETTO_HEADER_SHA256 STREQUAL "df97880d56c765a4c51ffe7fd2c7
     message(FATAL_ERROR "Perfetto v58.2 SDK source integrity check failed")
 endif()
 
+set(SNOWDESKTOP_PERFETTO_GENERATED_DIR "${CMAKE_BINARY_DIR}/generated/perfetto")
+file(MAKE_DIRECTORY "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}")
+file(READ "${SNOWDESKTOP_PERFETTO_ROOT}/perfetto.h" SNOWDESKTOP_PERFETTO_COMPILER_HEADER)
+# The disabled debug check type-checks its argument without evaluating it.
+# Express that directly instead of using a loop with a constant predicate.
+string(REPLACE [=[} while (false && (x))]=]
+    [=[  if constexpr (false) { (void)static_cast<bool>(x); } \
+  } while (0)]=]
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+# Keep each runtime check's single evaluation, including checks used to
+# invalidate a constexpr caller. A local boolean avoids a literal branch.
+string(REPLACE [=[if (PERFETTO_UNLIKELY(!(x))) {]=]
+    [=[if (bool perfetto_internal_check_failed = static_cast<bool>(!(x)); \
+        PERFETTO_UNLIKELY(perfetto_internal_check_failed)) {]=]
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+string(REPLACE [=[    if ((wire_type == ProtoWireType::kFixed32 && (size % 4) != 0) ||
+        (wire_type == ProtoWireType::kFixed64 && (size % 8) != 0)) {
+      *parse_error_ = true;
+      curr_value_valid_ = false;
+      return;
+    }]=] [=[    if constexpr (wire_type != ProtoWireType::kVarInt) {
+      constexpr size_t kWidth = wire_type == ProtoWireType::kFixed32 ? 4 : 8;
+      if ((size % kWidth) != 0) {
+        *parse_error_ = true;
+        curr_value_valid_ = false;
+        return;
+      }
+    }]=]
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+string(REPLACE "if (wire_type == ProtoWireType::kVarInt)" "if constexpr (wire_type == ProtoWireType::kVarInt)"
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+string(REPLACE "if (FIELD_ID < PROTOZERO_DECODER_INITIAL_STACK_CAPACITY)" "if constexpr (FIELD_ID < PROTOZERO_DECODER_INITIAL_STACK_CAPACITY)"
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+file(CONFIGURE OUTPUT "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}/perfetto.h"
+    CONTENT "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}" @ONLY)
+
 file(READ "${SNOWDESKTOP_PERFETTO_ROOT}/perfetto.cc" SNOWDESKTOP_PERFETTO_COMPILER_SOURCE)
 set(SNOWDESKTOP_PERFETTO_INDEX_INPUT
     "size_t page_idx;\n  uint8_t chunk_idx;\n  std::tie(page_idx, chunk_idx) = shmem_abi_.GetPageAndChunkIndex(chunk);")
@@ -44,13 +80,12 @@ string(REPLACE "${SNOWDESKTOP_PERFETTO_CPU_INPUT}"
     SNOWDESKTOP_PERFETTO_COMPILER_SOURCE "${SNOWDESKTOP_PERFETTO_COMPILER_SOURCE}")
 string(REPLACE "double TSCTicksPerSecond() {" "[[maybe_unused]] double TSCTicksPerSecond() {"
     SNOWDESKTOP_PERFETTO_COMPILER_SOURCE "${SNOWDESKTOP_PERFETTO_COMPILER_SOURCE}")
-set(SNOWDESKTOP_PERFETTO_COMPILER_FILE "${CMAKE_BINARY_DIR}/generated/perfetto/perfetto.cc")
+set(SNOWDESKTOP_PERFETTO_COMPILER_FILE "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}/perfetto.cc")
 set(SNOWDESKTOP_PERFETTO_EXISTING_SOURCE "")
 if(EXISTS "${SNOWDESKTOP_PERFETTO_COMPILER_FILE}")
     file(READ "${SNOWDESKTOP_PERFETTO_COMPILER_FILE}" SNOWDESKTOP_PERFETTO_EXISTING_SOURCE)
 endif()
 if(NOT SNOWDESKTOP_PERFETTO_EXISTING_SOURCE STREQUAL SNOWDESKTOP_PERFETTO_COMPILER_SOURCE)
-    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated/perfetto")
     file(WRITE "${SNOWDESKTOP_PERFETTO_COMPILER_FILE}" "${SNOWDESKTOP_PERFETTO_COMPILER_SOURCE}")
 endif()
 
@@ -66,6 +101,9 @@ add_library(SnowDesktopPerfetto STATIC
     src/diagnostics/performance_animation.cpp
     src/diagnostics/performance_compositor_clock.cpp)
 target_include_directories(SnowDesktopPerfetto PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_include_directories(SnowDesktopPerfetto BEFORE PRIVATE "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}")
+set_property(SOURCE src/diagnostics/performance_capture.cpp APPEND PROPERTY
+    INCLUDE_DIRECTORIES "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}")
 target_compile_features(SnowDesktopPerfetto PUBLIC cxx_std_20)
 target_link_libraries(SnowDesktopPerfetto PUBLIC SnowDesktopPerfettoSdk)
 if(MSVC)

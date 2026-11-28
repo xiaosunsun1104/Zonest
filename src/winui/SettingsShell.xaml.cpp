@@ -398,7 +398,7 @@ struct LocalizedFallback
 };
 
 constexpr std::array kFallbackStrings{
-    LocalizedFallback{"app.settings.title", L"桌辑 Settings"},
+    LocalizedFallback{"app.settings.title", L"Zhuoji Settings"},
     LocalizedFallback{"settings.shell.title", L"Settings"},
     LocalizedFallback{"settings.shell.back", L"Back"},
     LocalizedFallback{"settings.shell.toggleNavigation", L"Toggle navigation pane"},
