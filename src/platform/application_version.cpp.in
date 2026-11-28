@@ -2,6 +2,11 @@
 
 namespace snowdesktop
 {
+const wchar_t* ApplicationDisplayName() noexcept
+{
+    return L"@SNOWDESKTOP_PRODUCT_NAME@";
+}
+
 const char* ApplicationVersion() noexcept
 {
     return "@SNOWDESKTOP_VERSION@";

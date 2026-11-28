@@ -3,6 +3,7 @@
 #include "common/l10n.h"
 #include "common/utils.h"
 #include "dock/dock_settings.h"
+#include "platform/application_version.h"
 #include "shell/shell_item_visibility.h"
 
 #include "desktop/desktop_namespace_registry.h"
@@ -72,8 +73,8 @@ void DesktopApp::OnTrayCallback(LPARAM lParam)
         ShowTrayMenu(pt);
         break;
     }
-    case TrayCallbackAction::ReloadItems:
-        ReloadItems();
+    case TrayCallbackAction::OpenSettings:
+        ShowSettingsWindow();
         break;
     default:
         break;
@@ -264,7 +265,7 @@ void DesktopApp::ShowTrayMenu(POINT screenPoint)
         if (!RestartWindowsExplorer())
             snowdesktop::operation_feedback::ShowMessageBox(controlHwnd_ ? controlHwnd_ : hwnd_,
                 _LW("app.interact.restart_explorer_fail"),
-                L"SnowDesktop", MB_OK | MB_ICONWARNING);
+                snowdesktop::ApplicationDisplayName(), MB_OK | MB_ICONWARNING);
         break;
     case kTrayExitCommand:
         ShowSettingsExitConfirmation();

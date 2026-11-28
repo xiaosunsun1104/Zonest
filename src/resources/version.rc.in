@@ -1,4 +1,5 @@
 #include <winver.h>
+#pragma code_page(65001)
 
 VS_VERSION_INFO VERSIONINFO
  FILEVERSION @SNOWDESKTOP_VERSION_MAJOR@,@SNOWDESKTOP_VERSION_MINOR@,@SNOWDESKTOP_VERSION_PATCH@,@SNOWDESKTOP_VERSION_REVISION@
@@ -17,13 +18,13 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "CompanyName", "SnowDesktop Custom Build\0"
+            VALUE "CompanyName", "@SNOWDESKTOP_PRODUCT_NAME@ Custom Build\0"
             VALUE "FileDescription", "@SNOWDESKTOP_FILE_DESCRIPTION@\0"
             VALUE "FileVersion", "@SNOWDESKTOP_VERSION@\0"
             VALUE "InternalName", "@SNOWDESKTOP_ORIGINAL_FILENAME@\0"
             VALUE "LegalCopyright", "@SNOWDESKTOP_LEGAL_COPYRIGHT@\0"
             VALUE "OriginalFilename", "@SNOWDESKTOP_ORIGINAL_FILENAME@\0"
-            VALUE "ProductName", "SnowDesktop\0"
+            VALUE "ProductName", "@SNOWDESKTOP_PRODUCT_NAME@\0"
             VALUE "ProductVersion", "@SNOWDESKTOP_VERSION@\0"
         END
     END

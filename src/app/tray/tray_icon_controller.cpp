@@ -2,6 +2,7 @@
 #include "tray_notification_window.h"
 
 #include "common/constants.h"
+#include "platform/application_version.h"
 #include "resources/resource.h"
 
 #include <shellapi.h>
@@ -60,7 +61,21 @@ void RegisterPortableNotificationApplication()
         PWSTR programs = nullptr;
         if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_Programs, 0, nullptr, &programs)))
         {
-            const auto shortcut = std::filesystem::path(programs) / L"SnowDesktop.lnk";
+            const std::filesystem::path programsPath(programs);
+            const auto shortcut = programsPath /
+                (std::wstring(snowdesktop::ApplicationDisplayName()) + L".lnk");
+            const auto legacyShortcut = programsPath / L"SnowDesktop.lnk";
+            const DWORD legacyAttributes = GetFileAttributesW(legacyShortcut.c_str());
+            if (legacyAttributes != INVALID_FILE_ATTRIBUTES &&
+                !(legacyAttributes & FILE_ATTRIBUTE_REPARSE_POINT) &&
+                GetFileAttributesW(shortcut.c_str()) == INVALID_FILE_ATTRIBUTES &&
+                snowdesktop::tray_notification::EnsureApplicationShortcut(
+                    legacyShortcut.wstring(), executable) == S_FALSE &&
+                MoveFileW(legacyShortcut.c_str(), shortcut.c_str()))
+            {
+                SHChangeNotify(SHCNE_RENAMEITEM, SHCNF_PATHW,
+                    legacyShortcut.c_str(), shortcut.c_str());
+            }
             const HRESULT registered = snowdesktop::tray_notification::EnsureApplicationShortcut(
                 shortcut.wstring(), executable);
             if (registered == S_OK)
@@ -126,9 +141,10 @@ bool snowdesktop::tray_notification::RegisterApplication(HKEY applicationsRoot,
     if (RegCreateKeyExW(applicationsRoot, applicationId.c_str(), 0, nullptr, 0,
             KEY_SET_VALUE, nullptr, &application, nullptr) != ERROR_SUCCESS)
         return false;
-    constexpr wchar_t displayName[] = L"SnowDesktop";
+    const std::wstring displayName = ApplicationDisplayName();
     const LONG nameResult = RegSetValueExW(application, L"DisplayName", 0,
-        REG_EXPAND_SZ, reinterpret_cast<const BYTE*>(displayName), sizeof(displayName));
+        REG_EXPAND_SZ, reinterpret_cast<const BYTE*>(displayName.c_str()),
+        static_cast<DWORD>((displayName.size() + 1) * sizeof(wchar_t)));
     LONG iconResult = ERROR_SUCCESS;
     if (!iconPath.empty())
         iconResult = RegSetValueExW(application, L"IconUri", 0, REG_EXPAND_SZ,
@@ -219,7 +235,7 @@ HWND snowdesktop::tray_notification::CreateOwnerWindow(HWND callbackWindow)
     if (!RegisterClassW(&type) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         return nullptr;
     const HWND window = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-        type.lpszClassName, L"SnowDesktop", WS_POPUP,
+        type.lpszClassName, ApplicationDisplayName(), WS_POPUP,
         0, 0, 1, 1, nullptr, nullptr, type.hInstance, callbackWindow);
     if (!window)
         return nullptr;
@@ -270,10 +286,10 @@ bool TrayIconController::Add(HWND owner, bool force)
     data.cbSize = sizeof(data);
     data.hWnd = owner_;
     data.uID = kTrayIconId;
-    data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
     data.uCallbackMessage = kTrayCallbackMessage;
     data.hIcon = icon_;
-    wcscpy_s(data.szTip, L"SnowDesktop");
+    wcsncpy_s(data.szTip, snowdesktop::ApplicationDisplayName(), _TRUNCATE);
     if (!Shell_NotifyIconW(NIM_ADD, &data))
     {
         Remove();
@@ -377,7 +393,9 @@ TrayCallbackAction TrayIconController::ClassifyCallback(
         return version >= NOTIFYICON_VERSION_4
             ? TrayCallbackAction::None : TrayCallbackAction::ShowContextMenu;
     case WM_LBUTTONDBLCLK:
-        return TrayCallbackAction::ReloadItems;
+    case NIN_SELECT:
+    case NIN_KEYSELECT:
+        return TrayCallbackAction::OpenSettings;
     default:
         return TrayCallbackAction::None;
     }

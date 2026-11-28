@@ -8,7 +8,7 @@ enum class TrayCallbackAction
 {
     None,
     ShowContextMenu,
-    ReloadItems,
+    OpenSettings,
 };
 
 /** Owns the Windows notification icon and its resource lifetime. */

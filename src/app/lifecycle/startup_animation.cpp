@@ -1,5 +1,6 @@
 #include "ui/render/app_font.h"
 #include "startup_animation.h"
+#include "platform/application_version.h"
 #include "platform/shell_overlay_window.h"
 #include "diagnostics/diagnostic_log.h"
 #include "resources/resource.h"
@@ -18,6 +19,7 @@
 #include <cmath>
 #include <iterator>
 #include <memory>
+#include <string_view>
 #include <vector>
 
 namespace snowdesktop
@@ -275,7 +277,8 @@ public:
                 ComPtr<ID2D1Bitmap> bitmap;
                 Require(context->CreateBitmapFromWicBitmap(iconPixels.Get(), nullptr, &bitmap));
                 context->DrawBitmap(bitmap.Get(), D2D1::RectF(112, 28, 208, 124));
-                context->DrawText(L"SnowDesktop", 11, text.Get(),
+                const std::wstring_view displayName = ApplicationDisplayName();
+                context->DrawText(displayName.data(), static_cast<UINT32>(displayName.size()), text.Get(),
                     D2D1::RectF(0, 144, 320, 184), brush.Get());
                 context->DrawText(startingText.c_str(),
                     static_cast<UINT32>(startingText.size()), statusText.Get(),
@@ -402,7 +405,7 @@ std::unique_ptr<CancelButton> CreateCancelButton(HINSTANCE instance, HWND owner,
     // The full-screen wash stays click-through. Only this small owned popup
     // receives input, on the same independent UI thread as its native button.
     button->host = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
-        kActionWindowClass, L"SnowDesktop", WS_POPUP,
+        kActionWindowClass, ApplicationDisplayName(), WS_POPUP,
         x, y, width, height, owner, nullptr, instance, &cancellation);
     if (!button->host) throw RenderFailure{ E_FAIL };
     HWND control = CreateWindowExW(0, L"BUTTON", label.c_str(),
@@ -457,7 +460,7 @@ void RunAnimation(HINSTANCE instance, HWND desktopHost, bool animate,
         return;
     WindowOwner window{ snowdesktop::CreateShellOverlayWindowEx(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE |
         WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOREDIRECTIONBITMAP,
-        kWindowClass, L"SnowDesktop", WS_POPUP,
+        kWindowClass, ApplicationDisplayName(), WS_POPUP,
         desktop.left, desktop.top, desktop.right - desktop.left, desktop.bottom - desktop.top,
         nullptr, nullptr, instance, nullptr) };
     if (!window.value) return;

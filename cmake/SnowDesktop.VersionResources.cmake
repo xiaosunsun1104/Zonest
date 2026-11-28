@@ -1,5 +1,7 @@
 include_guard(GLOBAL)
 
+set(SNOWDESKTOP_PRODUCT_NAME "桌辑")
+
 # Use this helper for every new first-party shipping executable. Standalone
 # Win32 helper projects read the same version.json as the main application.
 function(snowdesktop_add_executable_version_resource target description)

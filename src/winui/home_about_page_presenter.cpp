@@ -2,6 +2,7 @@
 #include "hotkey_recorder.h"
 #include "settings/settings_snapshot.h"
 #include "diagnostics/diagnostic_log_modules.h"
+#include "platform/application_version.h"
 
 #include "home_about_page_presenter.h"
 #include "settings_presenter_controls.h"
@@ -693,7 +694,7 @@ struct HomeAboutPagePresenter::Impl
             displayVersion.remove_suffix(2);
         const std::wstring version = displayVersion.empty()
             ? L("settings.about.version.unknown", L"Version unavailable")
-            : L"SnowDesktop v" + std::wstring(displayVersion);
+            : std::wstring(ApplicationDisplayName()) + L" v" + std::wstring(displayVersion);
         versionButton.Content(winrt::box_value(version));
         SetAutomation(versionButton, version,
             L("settings.page.debug.description",
@@ -785,7 +786,7 @@ struct HomeAboutPagePresenter::Impl
         credits.Header(winrt::box_value(L("app.settings.copyright", L"Copyright & License")));
 
         SetSectionTitle(introductionSection,
-            "app.settings.about_snowdesktop", L"About SnowDesktop");
+            "app.settings.about_snowdesktop", L"About 桌辑");
         introductionText.Text(L("app.settings.about_description"));
         copyrightText.Text(L("app.settings.copyright_notice"));
         licenseText.Text(L("app.settings.license_notice"));
