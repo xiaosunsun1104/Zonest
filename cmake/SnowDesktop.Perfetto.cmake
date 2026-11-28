@@ -41,6 +41,44 @@ string(REPLACE "if (wire_type == ProtoWireType::kVarInt)" "if constexpr (wire_ty
     SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
 string(REPLACE "if (FIELD_ID < PROTOZERO_DECODER_INITIAL_STACK_CAPACITY)" "if constexpr (FIELD_ID < PROTOZERO_DECODER_INITIAL_STACK_CAPACITY)"
     SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+# Category traits are compile-time flags; event kinds and enablement remain
+# runtime tests for dynamic categories.
+string(REPLACE [=[    if (CatTraits::kIsDynamic &&
+        type != protos::pbzero::TrackEvent::TYPE_SLICE_END &&
+        type != protos::pbzero::TrackEvent::TYPE_COUNTER) {
+      DynamicCategory dynamic_category =
+          CatTraits::GetDynamicCategory(category);
+      Category cat = Category::FromDynamicCategory(dynamic_category);
+      cat.ForEachGroupMember([&](const char* member_name, size_t name_size) {
+        event_ctx.event()->add_categories(member_name, name_size);
+        return true;
+      });
+    }]=] [=[    if constexpr (CatTraits::kIsDynamic) {
+      if (type != protos::pbzero::TrackEvent::TYPE_SLICE_END &&
+          type != protos::pbzero::TrackEvent::TYPE_COUNTER) {
+        DynamicCategory dynamic_category =
+            CatTraits::GetDynamicCategory(category);
+        Category cat = Category::FromDynamicCategory(dynamic_category);
+        cat.ForEachGroupMember([&](const char* member_name, size_t name_size) {
+          event_ctx.event()->add_categories(member_name, name_size);
+          return true;
+        });
+      }
+    }]=]
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+string(REPLACE [=[          if (CatTraits::kIsDynamic &&
+              !IsDynamicCategoryEnabled(
+                  &ctx, CatTraits::GetDynamicCategory(category))) {
+            return;
+          }]=] [=[          if constexpr (CatTraits::kIsDynamic) {
+            if (!IsDynamicCategoryEnabled(
+                    &ctx, CatTraits::GetDynamicCategory(category))) {
+              return;
+            }
+          }]=]
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
+string(REPLACE "if (CatTraits::kIsDynamic)" "if constexpr (CatTraits::kIsDynamic)"
+    SNOWDESKTOP_PERFETTO_COMPILER_HEADER "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}")
 file(CONFIGURE OUTPUT "${SNOWDESKTOP_PERFETTO_GENERATED_DIR}/perfetto.h"
     CONTENT "${SNOWDESKTOP_PERFETTO_COMPILER_HEADER}" @ONLY)
 

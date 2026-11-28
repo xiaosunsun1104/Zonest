@@ -472,9 +472,9 @@ Provides native performance capture and analysis. The repository vendors the off
 
 The compiler copy has two MSVC C4267 type adaptations: a chunk index uses `size_t` to match producer and consumer APIs, and the at-most-five-byte uint32 varint length is represented as `uint32_t`. These do not change the trace format or disable compiler warnings; the compiler copy is rewritten only when its contents change.
 
-编译用头文件调整了 MSVC C4127 涉及的断言和 Protozero 分支。关闭的调试断言不执行表达式，字段类型和字段编号仍在编译期选择。
+编译用头文件调整了 MSVC C4127 涉及的断言、Protozero 分支和动态类别分支。关闭的调试断言不执行表达式。字段与类别在编译期分派，动态类别是否启用仍在运行时检查。
 
-The generated header adapts the assertions and Protozero branches that trigger MSVC C4127. Disabled debug assertions still skip evaluation, and wire types and field IDs still select their branches at compile time.
+The generated header adapts the assertions, Protozero branches, and dynamic category branches that trigger MSVC C4127. Disabled debug assertions still skip evaluation. Field and category dispatch is resolved at compile time, and dynamic category enablement still uses a runtime check.
 
 Windows CPU计时统一使用上游Windows/Arm分支的`GetThreadTimes`，避免x64周期换算的首次校准零值与时间跳变；未使用的TSC频率函数标为`maybe_unused`。原始SDK不变，计时保留OS线程记账的短区间量化限制。
 
