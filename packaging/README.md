@@ -1,5 +1,19 @@
 # SnowDesktop 统一发布流程
 
+## 桌辑 Windows EXE 安装包
+
+安装包以已校验的桌辑便携版为载荷。准备 [NSIS](https://nsis.sourceforge.io/Download) 3.13，运行以下命令。Windows 安装包和校验文件会写到便携 ZIP 所在的目录。
+
+```powershell
+pwsh -NoProfile -File .\scripts\package_installer.ps1 `
+  -PortableZip .\artifacts\v1.0.0.0\github-portable\Zonest-1.0.0-Windows-x64.zip `
+  -MakeNsis 'C:\Tools\NSIS\makensis.exe'
+```
+
+打包脚本默认读取与便携 ZIP 同名的 `.sha256` 文件。若便携构建生成的是 `SHA256SUMS.txt`，通过 `-ChecksumFile` 指定该文件。
+
+## 上游发布入口
+
 `scripts\release.bat` 是人工发布入口。它打开一个无需额外依赖的
 PowerShell TUI，集中显示当前版本、源码分支、工作区和发行包状态，并提供以下动作：
 

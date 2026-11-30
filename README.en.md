@@ -6,13 +6,11 @@ Zonest brings together code from open-source desktop organizers. Group apps and 
 
 ## Download and run
 
-The portable build targets **Windows 11 x64**. [Open the download page](https://github.com/xiaosunsun1104/Zonest/releases/latest)
+Zonest targets **Windows 11 x64**. [Download the EXE installer](https://github.com/xiaosunsun1104/Zonest/releases/download/v1.0.0/Zonest-1.0.0-Setup-x64.exe)
 
-1. Download `Zonest-1.0.0-Windows-x64.zip` from the release's **Assets**.
-2. Right-click the ZIP and choose **Extract All**.
-3. Open the extracted **Zonest** folder and double-click **`Zonest.exe`**. If Explorer hides file extensions, look for the **Zonest** application.
+Double-click `Zonest-1.0.0-Setup-x64.exe` and follow the setup wizard. Start Zonest from the Start menu, or select the optional desktop shortcut during setup.
 
-Keep the extracted folder structure intact, including `Zonest.Runtime`. The release also provides a checksum.
+For a portable copy, extract the entire archive and run `Zonest/Zonest.exe`. [Download the portable ZIP](https://github.com/xiaosunsun1104/Zonest/releases/download/v1.0.0/Zonest-1.0.0-Windows-x64.zip)
 
 ## Preview and features
 

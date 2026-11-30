@@ -6,13 +6,11 @@
 
 ## 下载与启动
 
-便携版面向 **Windows 11 x64**。[打开下载页](https://github.com/xiaosunsun1104/Zonest/releases/latest)
+桌辑面向 **Windows 11 x64**。[下载 EXE 安装包](https://github.com/xiaosunsun1104/Zonest/releases/download/v1.0.0/Zonest-1.0.0-Setup-x64.exe)
 
-1. 在发布页的 **Assets** 中下载 `Zonest-1.0.0-Windows-x64.zip`。
-2. 右键 ZIP，选择「全部解压缩」。
-3. 打开解压后的 **Zonest** 文件夹，双击 **`Zonest.exe`**。如果资源管理器隐藏了扩展名，找文件类型为「应用程序」的 **Zonest**。
+下载后双击 `Zonest-1.0.0-Setup-x64.exe`，按向导安装。安装完成后可以从开始菜单打开 **Zonest**，也可以在安装时勾选创建桌面快捷方式。
 
-保留解压后的完整目录结构，包括 `Zonest.Runtime`。发布页提供校验文件。
+便携版可以完整解压后运行 `Zonest/Zonest.exe`。[下载便携 ZIP](https://github.com/xiaosunsun1104/Zonest/releases/download/v1.0.0/Zonest-1.0.0-Windows-x64.zip)
 
 ## 界面预览
 
