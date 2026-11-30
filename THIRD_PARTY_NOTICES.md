@@ -1,14 +1,14 @@
 # 第三方声明 / Third-Party Notices
 
-SnowDesktop 使用或随附下列第三方软件和资源。各条目仅适用于所列组件；核心采用 GNU GPL v3.0。
+桌辑（Zonest）基于 SnowDesktop 改编，使用或随附下列第三方软件和资源。各条目仅适用于所列组件；核心采用 GNU GPL v3.0。
 
-SnowDesktop uses or redistributes the third-party software and assets listed below. Each notice applies to its named component. The core is licensed under GNU GPL v3.0.
+Zonest is based on SnowDesktop and uses or redistributes the third-party software and assets listed below. Each notice applies to its named component. The core is licensed under GNU GPL v3.0.
 
 ## 对应源码 / Corresponding source
 
-对应源码（包括第三方修改与构建脚本）可从 [官方仓库](https://github.com/FreeFallingSnow/SnowDesktop) 免费获取。构建说明和固定依赖版本见 `README.md`、`README.en.md`、`CMakeLists.txt`、`CMakePresets.json` 和 `scripts/README.md`。条目中的上游链接标明来源，项目改编内容包含在对应源码中。
+桌辑的对应源码（包括第三方修改与构建脚本）可从提供便携版的同一 GitHub Release 免费获取。原始项目见 [SnowDesktop 上游仓库](https://github.com/FreeFallingSnow/SnowDesktop)。构建说明和固定依赖版本见 `README.md`、`README.en.md`、`CMakeLists.txt`、`CMakePresets.json` 和 `scripts/README.md`。
 
-The corresponding source, including third-party modifications and build scripts, is available free of charge from the [official repository](https://github.com/FreeFallingSnow/SnowDesktop). Build instructions and pinned dependencies are documented in `README.md`, `README.en.md`, `CMakeLists.txt`, `CMakePresets.json`, and `scripts/README.md`. Upstream links identify origins; project adaptations are included in the corresponding source.
+The corresponding Zonest source, including third-party modifications and build scripts, is available at no charge from the same GitHub release as the portable archive. The original project is available in the [upstream SnowDesktop repository](https://github.com/FreeFallingSnow/SnowDesktop). Build instructions and pinned dependencies are documented in `README.md`, `README.en.md`, `CMakeLists.txt`, `CMakePresets.json`, and `scripts/README.md`.
 
 <a id="libical"></a>
 

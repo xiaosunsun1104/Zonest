@@ -1,6 +1,7 @@
 ﻿[CmdletBinding()]
 param(
     [switch]$SkipBuild,
+    [switch]$PortableOnly,
     [switch]$Development,
     [string]$IdentityName = "",
     [string]$Publisher = "",
@@ -390,6 +391,9 @@ foreach ($part in $versionParts) {
 
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
     $OutputDirectory = Join-Path $artifactsRoot "v$version"
+    if ($PortableOnly) {
+        $OutputDirectory = Join-Path $OutputDirectory "github-portable"
+    }
 }
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $versionOutputRoot = [IO.Path]::GetFullPath((Join-Path $artifactsRoot "v$version")).TrimEnd('\','/')
@@ -400,6 +404,31 @@ foreach ($inputRoot in @($packagingContext.source,$packagingContext.runtime)) {
     $destructiveStage = Join-Path $OutputDirectory 'staging'
     if ($inputRoot -eq $destructiveStage -or $inputRoot.StartsWith($destructiveStage+'\',[StringComparison]::OrdinalIgnoreCase) -or
         $destructiveStage.StartsWith($inputRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Release staging overlaps a saved packaging input.' }
+}
+
+if ($PortableOnly) {
+    $stagingRoot = Join-Path $OutputDirectory "portable-staging"
+    $portablePath = Join-Path $OutputDirectory "Zonest-portable-x64-$($versionParts[0..2] -join '.').zip"
+    $checksumsPath = Join-Path $OutputDirectory "SHA256SUMS.txt"
+
+    Reset-Directory -Path $stagingRoot
+    try {
+        Copy-Payload -Destination $stagingRoot
+        Assert-SnowDesktopPackagingContext $packagingContext
+        Remove-OutputFile -Path $portablePath
+        Compress-Archive -Path (Join-Path $stagingRoot "*") `
+            -DestinationPath $portablePath -CompressionLevel Optimal
+        "$(Get-Sha256 -Path $portablePath)  $([IO.Path]::GetFileName($portablePath))" |
+            Set-Content -LiteralPath $checksumsPath -Encoding ascii
+    }
+    finally {
+        if (Test-Path -LiteralPath $stagingRoot -PathType Container) {
+            Remove-Item -LiteralPath $stagingRoot -Recurse -Force
+        }
+    }
+    Write-Host "Portable: $portablePath"
+    Write-Host "SHA-256:  $checksumsPath"
+    return
 }
 
 if ($Development) {
