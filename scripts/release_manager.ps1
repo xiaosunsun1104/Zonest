@@ -322,7 +322,7 @@ function Invoke-BatchWithLiveLog {
 
 function Get-BuildOccupancy {
     $snowDesktopRunning =
-        @(Get-Process -Name "SnowDesktop" -ErrorAction SilentlyContinue).Count `
+        @(Get-Process -Name Zonest,SnowDesktop -ErrorAction SilentlyContinue).Count `
             -ne 0
     $explorerHookLoaded = $false
     $buildHook = [System.IO.Path]::GetFullPath((Join-Path `
