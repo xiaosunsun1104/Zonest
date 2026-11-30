@@ -131,7 +131,7 @@ bool TryGetTaskbarRectAtPoint(POINT screenPoint, RECT& taskbarRect)
 void ConfigureTrayMenuPlacement(
     snowdesktop::modern_menu::Options& options,
     POINT screenPoint,
-    const RECT* capturedTraySurface)
+    const RECT* capturedTrayAnchor)
 {
     HMONITOR monitor = MonitorFromPoint(
         screenPoint, MONITOR_DEFAULTTONEAREST);
@@ -140,11 +140,11 @@ void ConfigureTrayMenuPlacement(
         return;
 
     const int gap = std::max(1, MulDiv(
-        8, static_cast<int>(options.dpi), USER_DEFAULT_SCREEN_DPI));
-    if (capturedTraySurface)
+        capturedTrayAnchor ? 3 : 8, static_cast<int>(options.dpi), USER_DEFAULT_SCREEN_DPI));
+    if (capturedTrayAnchor)
     {
         snowdesktop::tray_context_menu::PlaceMenuAwayFromTraySurface(
-            options, screenPoint, *capturedTraySurface, monitorInfo, gap);
+            options, screenPoint, *capturedTrayAnchor, monitorInfo, gap);
         return;
     }
     RECT taskbar{};
@@ -540,7 +540,7 @@ std::vector<snowdesktop::modern_menu::Item> DesktopApp::BuildModernMenuItems(HME
 UINT DesktopApp::ShowModernMenu(
     HMENU rootMenu, POINT screenPoint, HWND owner,
     bool placeOutsideDock, bool placeAwayFromTaskbar,
-    const RECT* capturedTraySurface,
+    const RECT* capturedTrayAnchor,
     std::function<bool(UINT,
         std::vector<snowdesktop::modern_menu::Item>&)> onCommand,
     std::function<void(const snowdesktop::modern_menu::HoverInfo&)>
@@ -665,7 +665,7 @@ UINT DesktopApp::ShowModernMenu(
     {
         options.topmost = true;
         ConfigureTrayMenuPlacement(
-            options, screenPoint, capturedTraySurface);
+            options, screenPoint, capturedTrayAnchor);
     }
     else if (placeOutsideDock && hwnd_ && IsWindow(hwnd_))
     {

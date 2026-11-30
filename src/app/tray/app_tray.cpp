@@ -8,21 +8,30 @@
 
 #include "desktop/desktop_namespace_registry.h"
 
+#include <algorithm>
+#include <cwchar>
+#include <iterator>
+
 // ── Tray ────────────────────────────────────────────────────
 
 namespace
 {
 
-bool CaptureTraySurfaceAtPoint(POINT screenPoint, RECT& surfaceRect)
+HWND TrayHostAtPoint(POINT screenPoint)
 {
-    HWND window = WindowFromPoint(screenPoint);
-    if (!window)
-        return false;
-    HWND root = GetAncestor(window, GA_ROOT);
-    if (!root || !IsWindowVisible(root) ||
-        !GetWindowRect(root, &surfaceRect))
-        return false;
-    return PtInRect(&surfaceRect, screenPoint) != FALSE;
+    for (HWND window = WindowFromPoint(screenPoint); window; window = GetParent(window))
+    {
+        wchar_t name[64]{};
+        if (!GetClassNameW(window, name, static_cast<int>(std::size(name))))
+            continue;
+        if (wcscmp(name, L"Shell_TrayWnd") == 0 ||
+            wcscmp(name, L"Shell_SecondaryTrayWnd") == 0 ||
+            wcscmp(name, L"NotifyIconOverflowWindow") == 0 ||
+            wcscmp(name, L"TopLevelWindowForOverflowXamlIsland") == 0 ||
+            wcscmp(name, L"SnowDesktop.StatusBar") == 0)
+            return window;
+    }
+    return nullptr;
 }
 
 } // namespace
@@ -67,7 +76,6 @@ void DesktopApp::OnTrayCallback(LPARAM lParam)
     {
     case TrayCallbackAction::ShowContextMenu:
     {
-        OnRightButtonDown(nullptr);
         POINT pt{};
         GetCursorPos(&pt);
         ShowTrayMenu(pt);
@@ -87,10 +95,24 @@ void DesktopApp::OnTrayCallback(LPARAM lParam)
  */
 void DesktopApp::ShowTrayMenu(POINT screenPoint)
 {
-    // Capture before SetForegroundWindow closes the hidden-icons flyout.
-    RECT traySurface{};
-    const bool hasTraySurface =
-        CaptureTraySurfaceAtPoint(screenPoint, traySurface);
+    // Capture the clicked icon before dismissing any popups. Explorer can
+    // return the overflow chevron when the icon is inside the flyout.
+    RECT iconRect{};
+    const HWND trayHost = TrayHostAtPoint(screenPoint);
+    if (!trayIconController_.TryGetScreenRect(iconRect) ||
+        (trayHost && !PtInRect(&iconRect, screenPoint)))
+    {
+        const UINT hostDpi = trayHost ? GetDpiForWindow(trayHost) : 0;
+        const UINT dpi = hostDpi ? hostDpi : USER_DEFAULT_SCREEN_DPI;
+        const int halfWidth = std::max(1, GetSystemMetricsForDpi(SM_CXSMICON, dpi) / 2);
+        const int halfHeight = std::max(1, GetSystemMetricsForDpi(SM_CYSMICON, dpi) / 2);
+        iconRect = {
+            screenPoint.x - halfWidth, screenPoint.y - halfHeight,
+            screenPoint.x + halfWidth, screenPoint.y + halfHeight };
+    }
+    screenPoint = {iconRect.left + (iconRect.right - iconRect.left) / 2,
+        iconRect.top + (iconRect.bottom - iconRect.top) / 2};
+    OnRightButtonDown(nullptr);
     PrepareMenuIconsForPoint(screenPoint);
     HMENU menu = CreatePopupMenu();
 
@@ -243,7 +265,7 @@ void DesktopApp::ShowTrayMenu(POINT screenPoint)
     SetForegroundWindow(menuOwner);
     UINT command = ShowModernMenu(
         menu, screenPoint, menuOwner, false, true,
-        hasTraySurface ? &traySurface : nullptr);
+        &iconRect);
 
     if (iconMenu) DestroyMenu(iconMenu);
     DestroyMenu(menu);

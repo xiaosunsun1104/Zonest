@@ -379,6 +379,18 @@ bool TrayIconController::DismissBalloon(
     return dismissed;
 }
 
+bool TrayIconController::TryGetScreenRect(RECT& rect) const noexcept
+{
+    if (!added_ || !owner_)
+        return false;
+    NOTIFYICONIDENTIFIER identifier{};
+    identifier.cbSize = sizeof(identifier);
+    identifier.hWnd = owner_;
+    identifier.uID = kTrayIconId;
+    return Shell_NotifyIconGetRect(&identifier, &rect) == S_OK &&
+        !IsRectEmpty(&rect);
+}
+
 TrayCallbackAction TrayIconController::ClassifyCallback(
     LPARAM value, UINT version)
 {

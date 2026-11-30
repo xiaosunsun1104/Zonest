@@ -39,6 +39,7 @@ public:
         const std::string& notificationId);
 
     bool IsAdded() const { return added_; }
+    bool TryGetScreenRect(RECT& rect) const noexcept;
     TrayCallbackAction ClassifyCallback(LPARAM value) const
     {
         return ClassifyCallback(value, callbackVersion_);
