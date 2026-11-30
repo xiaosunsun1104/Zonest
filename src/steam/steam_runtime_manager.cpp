@@ -501,7 +501,7 @@ std::optional<DistributionManifest> ReadManifest(
             error = "distribution manifest contains a duplicate file path";
             return std::nullopt;
         }
-        if (relative == L"SnowDesktop.exe")
+        if (relative == L"Zonest.exe")
             hasHost = true;
         manifest.files.push_back({relative,
             static_cast<std::uint64_t>(sizeValue->number),
@@ -509,7 +509,7 @@ std::optional<DistributionManifest> ReadManifest(
     }
     if (!hasHost)
     {
-        error = "distribution manifest does not contain SnowDesktop.exe";
+        error = "distribution manifest does not contain Zonest.exe";
         return std::nullopt;
     }
     const auto digest = Sha256Contents(contents, error);
@@ -1497,7 +1497,7 @@ std::optional<ApplyResult> ReadNamedRuntime(
     ApplyResult result;
     result.ok = true;
     result.usedFallback = true;
-    result.executable = runtime / L"SnowDesktop.exe";
+    result.executable = runtime / L"Zonest.exe";
     result.buildId = manifest->buildId;
     result.launcherProtocol = manifest->launcherProtocol;
     return result;
@@ -1667,7 +1667,7 @@ ApplyResult ApplyDistribution(const std::filesystem::path& installRoot,
         }
         ApplyResult result;
         result.ok = true;
-        result.executable = selected.path / L"SnowDesktop.exe";
+        result.executable = selected.path / L"Zonest.exe";
         result.buildId = manifest->buildId;
         result.error = cleanupWarning;
         result.launcherProtocol = manifest->launcherProtocol;

@@ -47,7 +47,7 @@ void BuildManifest(const fs::path& output)
             if (std::string_view(collection)=="files") paths.insert(path);
         }
     }
-    for (const auto* required : {"App.xbf","SettingsShell.xbf","SnowDesktop.pri","SnowDesktop.winmd",
+    for (const auto* required : {"App.xbf","SettingsShell.xbf","Zonest.pri","SnowDesktop.winmd",
         "Microsoft.ui.xaml.dll","Microsoft.WindowsAppRuntime.dll","Microsoft.UI.Xaml.winmd",
         "Assets/Fonts/MiSans/MiSans-Regular.otf","Assets/Fonts/HarmonyOS-Sans/HarmonyOS_Sans_SC_Regular.ttf"})
         Require(paths.contains(required),"mandatory deployed UI/runtime asset missing from inventory: "+std::string(required));

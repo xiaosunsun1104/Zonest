@@ -212,14 +212,14 @@ function Get-CandidateRuntimeFiles($Context,[string]$Action) {
             $relative=if($file.PSObject.Properties['buildPath'] -and $file.buildPath){$file.buildPath}else{$file.path}
             [void]$files.Add((Get-CandidateRelativePath $relative))
         }
-        foreach($name in @('SnowDesktop.exe','snowwidget.exe','SnowDesktop.deployment.json')){
+        foreach($name in @('Zonest.exe','snowwidget.exe','SnowDesktop.deployment.json')){
             if(-not [IO.File]::Exists((Resolve-CandidatePath $output $name))){throw 'Completed product build is missing its required runtime.'}
             [void]$files.Add($name)
         }
         foreach($file in [IO.Directory]::EnumerateFiles($output)){
             $name=[IO.Path]::GetFileName($file)
             if($name -in 'SnowDesktopLauncher.exe','SnowDesktopSteamBridge.exe','SnowDesktopWorkshopManager.exe' -or
-                [IO.Path]::GetExtension($name) -in '.manifest','.pri' -or $name -eq 'SnowDesktop.pdb'){[void]$files.Add($name)}
+                [IO.Path]::GetExtension($name) -in '.manifest','.pri' -or $name -eq 'Zonest.pdb'){[void]$files.Add($name)}
         }
         # Steam's bridge has build-generated sidecars outside the WinAppSDK
         # deployment inventory. Keep them with that executable, not with a
@@ -230,7 +230,7 @@ function Get-CandidateRuntimeFiles($Context,[string]$Action) {
                 [void]$files.Add($name)
             }
         }
-        foreach($name in @('SnowDesktop.Runtime','widgets','lang','licenses')){
+        foreach($name in @('Zonest.Runtime','widgets','lang','licenses')){
             $directory=Resolve-CandidatePath $output $name
             if(-not [IO.Directory]::Exists($directory)){continue}
             $pending=[Collections.Generic.Stack[string]]::new();$pending.Push($directory)
@@ -360,7 +360,7 @@ function Read-CandidateArtifact([string]$Root,[string]$Id,[string]$ExpectedDiges
     }
     if($total -ne $manifest.bytes){throw 'Candidate artifact size identity changed.'}
     if($manifest.productRuntime){
-        foreach($name in @('SnowDesktop.exe','snowwidget.exe','SnowDesktop.deployment.json')){
+        foreach($name in @('Zonest.exe','snowwidget.exe','SnowDesktop.deployment.json')){
             if(-not $seen.Contains($name)){throw 'Candidate product runtime is incomplete.'}
         }
         if($VerifyFiles){

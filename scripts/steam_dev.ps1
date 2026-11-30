@@ -63,18 +63,18 @@ if ($appId -eq 0) {
 
 $executables = @{
     manager = "SnowDesktopWorkshopManager.exe"
-    app = "SnowDesktop.exe"
+    app = "Zonest.exe"
     bridge = "SnowDesktopSteamBridge.exe"
 }
 $executable = Join-Path $buildOutput $executables[$Target]
 $bridge = Join-Path $buildOutput "SnowDesktopSteamBridge.exe"
-$runtimeManifestPath = Join-Path $buildOutput "SnowDesktop.Runtime\SnowDesktop.Runtime.manifest"
+$runtimeManifestPath = Join-Path $buildOutput "Zonest.Runtime\Zonest.Runtime.manifest"
 $runtimeManifest = [xml](Get-Content -LiteralPath $runtimeManifestPath -Raw -Encoding UTF8)
-if ($runtimeManifest.assembly.assemblyIdentity.name -cne "SnowDesktop.Runtime" -or
+if ($runtimeManifest.assembly.assemblyIdentity.name -cne "Zonest.Runtime" -or
     @($runtimeManifest.assembly.file | Where-Object { $_.name -ceq "steam_api64.dll" }).Count -ne 1) {
     throw "The private runtime manifest must declare steam_api64.dll. Run scripts\build.bat first."
 }
-$steamApi = Join-Path $buildOutput "SnowDesktop.Runtime\steam_api64.dll"
+$steamApi = Join-Path $buildOutput "Zonest.Runtime\steam_api64.dll"
 foreach ($path in @($executable, $bridge, $steamApi)) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
         throw "Required Steam development file is missing: $path`nRun scripts\build.bat first."

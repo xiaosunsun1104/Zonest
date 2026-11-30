@@ -668,7 +668,7 @@ struct SettingsWindowHost::Impl
         if (task->directory.empty()) { CompleteThemeTask(task, false, "writeFailed"); return; }
         (void)shell->ShowProgress({generation, L(sync ? "themeLibrary.sync" : "themeLibrary.preview"), L("themeLibrary.preparing"), true, 0, true});
         const auto weak = std::weak_ptr<CallbackState>(callbacks);
-        const auto host = std::filesystem::path(GetExecutableDirectoryPath()) / L"SnowDesktop.exe", bridge = ThemeBridge(), data = std::filesystem::path(GetDataDirectoryPath());
+        const auto host = std::filesystem::path(GetExecutableDirectoryPath()) / L"Zonest.exe", bridge = ThemeBridge(), data = std::filesystem::path(GetDataDirectoryPath());
         const auto libraryPath = themes::LibraryPath();
         std::thread([weak, task, sync, share, host, bridge, data, libraryPath] {
             const auto initialized = CoInitializeEx(nullptr, COINIT_MULTITHREADED);

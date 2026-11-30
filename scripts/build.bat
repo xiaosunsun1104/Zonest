@@ -101,7 +101,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo.
-echo === Building SnowDesktop.exe, Steam launcher, Workshop Manager, Steam Bridge and snowwidget.exe ===
+echo === Building Zonest.exe, Steam launcher, Workshop Manager, Steam Bridge and snowwidget.exe ===
 "%SNOWDESKTOP_ENTRY_POWERSHELL%" -NoProfile -File scripts\build_command.ps1 -Operation build -Preset release
 if %ERRORLEVEL% NEQ 0 (
     echo SnowDesktop build FAILED
@@ -134,16 +134,16 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo === Build complete ===
-echo SnowDesktop.exe: .build\Release\SnowDesktop.exe
+echo Zonest.exe: .build\Release\Zonest.exe
 echo Steam launcher: .build\Release\SnowDesktopLauncher.exe
 echo Steam bridge: .build\Release\SnowDesktopSteamBridge.exe
 echo Workshop manager: .build\Release\SnowDesktopWorkshopManager.exe
 echo Widget package tool: .build\Release\snowwidget.exe
-echo Runtime directory: .build\Release\SnowDesktop.Runtime
-echo Taskbar appearance Hook: .build\Release\SnowDesktop.Runtime\SnowDesktopTaskbarHook.dll
-echo Wallpaper Engine 64-bit Hook: .build\Release\SnowDesktop.Runtime\SnowDesktopWallpaperHook.dll
-echo Wallpaper Engine 32-bit Hook: .build\Release\SnowDesktop.Runtime\SnowDesktopWallpaperHook32.dll
-echo Wallpaper Engine 32-bit injector: .build\Release\SnowDesktop.Runtime\SnowDesktopWallpaperInjector32.exe
+echo Runtime directory: .build\Release\Zonest.Runtime
+echo Taskbar appearance Hook: .build\Release\Zonest.Runtime\SnowDesktopTaskbarHook.dll
+echo Wallpaper Engine 64-bit Hook: .build\Release\Zonest.Runtime\SnowDesktopWallpaperHook.dll
+echo Wallpaper Engine 32-bit Hook: .build\Release\Zonest.Runtime\SnowDesktopWallpaperHook32.dll
+echo Wallpaper Engine 32-bit injector: .build\Release\Zonest.Runtime\SnowDesktopWallpaperInjector32.exe
 echo.
 echo For a version release, run scripts\release.bat to open the unified release center.
 echo Agent and automation usage is available through scripts\release.bat COMMAND.

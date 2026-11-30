@@ -41,10 +41,10 @@ namespace SnowDesktop.Preflight {
 function Get-ReadOnlyPreflight([string]$Root,[string]$Configuration='Release') {
     $releases=@(Get-BuildOutputDirectories $Root $Configuration)
     $owners=@();$unknown=@()
-    foreach($process in @(Get-Process -Name SnowDesktop,snowwidget,SnowDesktopWorkshopManager,SnowDesktopSteamBridge,SnowDesktopLauncher,SnowDesktopWallpaperInjector32 -ErrorAction SilentlyContinue)){
+    foreach($process in @(Get-Process -Name Zonest,SnowDesktop,snowwidget,SnowDesktopWorkshopManager,SnowDesktopSteamBridge,SnowDesktopLauncher,SnowDesktopWallpaperInjector32 -ErrorAction SilentlyContinue)){
         try { $path=Get-PreflightProcessPath $process; if(-not $path){$unknown += $process.Id}elseif(@($releases|Where-Object {$path.StartsWith($_+'\',[StringComparison]::OrdinalIgnoreCase)}).Count){$owners += [pscustomobject]@{pid=$process.Id;name=$process.ProcessName;kind='application';startTicks=$process.StartTime.ToUniversalTime().Ticks.ToString()}} } catch{$unknown += $process.Id}
     }
-    $hooks=@($releases|ForEach-Object {(Join-Path $_ 'SnowDesktopTaskbarHook.dll');(Join-Path $_ 'SnowDesktop.Runtime\SnowDesktopTaskbarHook.dll')})
+    $hooks=@($releases|ForEach-Object {(Join-Path $_ 'SnowDesktopTaskbarHook.dll');(Join-Path $_ 'Zonest.Runtime\SnowDesktopTaskbarHook.dll')})
     if(@($hooks | Where-Object {[IO.File]::Exists($_)}).Count){
         foreach($shell in @(Get-Process -Name explorer -ErrorAction SilentlyContinue)){
             try {if(@($shell.Modules | Where-Object {$hooks -contains $_.FileName}).Count){$owners += [pscustomobject]@{pid=$shell.Id;name='explorer';kind='hook';startTicks=$shell.StartTime.ToUniversalTime().Ticks.ToString()}}}catch{$unknown += $shell.Id}

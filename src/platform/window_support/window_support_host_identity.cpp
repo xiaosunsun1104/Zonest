@@ -56,7 +56,7 @@ std::wstring LegacyPackageIdentity(const std::filesystem::path& image)
 }
 std::wstring HostPathIdentity(const std::filesystem::path& image)
 {
-    if (!image.is_absolute() || !Equal(image.filename().wstring(), L"SnowDesktop.exe")) return {};
+    if (!image.is_absolute() || !Equal(image.filename().wstring(), L"Zonest.exe")) return {};
     for (const auto& part : image)
         if (part == L".." || part == L".") return {};
     const auto version = image.parent_path();

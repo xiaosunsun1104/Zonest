@@ -63,7 +63,7 @@ namespace SnowDesktop.Entry {
   [DllImport("shell32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CommandLineToArgvW(string command,out int count);
   [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr memory);
   public static string[] Arguments(string arguments) {
-   int count;IntPtr memory=CommandLineToArgvW("SnowDesktop.exe "+arguments,out count);
+   int count;IntPtr memory=CommandLineToArgvW("Zonest.exe "+arguments,out count);
    if(memory==IntPtr.Zero)throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
    try {var result=new string[count-1];for(int i=1;i<count;i++)result[i-1]=Marshal.PtrToStringUni(Marshal.ReadIntPtr(memory,i*IntPtr.Size));return result;}
    finally {LocalFree(memory);}

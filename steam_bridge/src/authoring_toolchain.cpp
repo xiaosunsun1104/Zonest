@@ -260,7 +260,7 @@ SkillInstallStatus InspectAgentSkill(
             !IsRegularNonReparseFile(bundledCli)) ||
         (package == AgentSkillPackage::Control &&
             (!IsRegularNonReparseFile(bundledSkill / L"scripts" / L"snowdesktop-control.ps1") ||
-                !IsRegularNonReparseFile(bundledSkill.parent_path().parent_path() / L"SnowDesktop.exe"))))
+                !IsRegularNonReparseFile(bundledSkill.parent_path().parent_path() / L"Zonest.exe"))))
     {
         error = "the bundled SnowDesktop Skill or CLI is unavailable";
         return status;
@@ -303,7 +303,7 @@ SkillInstallStatus InspectAgentSkill(
         const std::string text{std::istreambuf_iterator<char>(input), {}};
         JsonValue binding;
         std::string detail;
-        const auto expected = (bundledSkill.parent_path().parent_path() / L"SnowDesktop.exe").u8string();
+        const auto expected = (bundledSkill.parent_path().parent_path() / L"Zonest.exe").u8string();
         if (!IsRegularNonReparseFile(bindingPath) || !input || !ParseJson(text, binding, detail) ||
             JsonString(binding, "executablePath") != std::string(expected.begin(), expected.end()) ||
             !IsRegularNonReparseFile(status.target / L"scripts" / L"snowdesktop-control.ps1"))
@@ -374,7 +374,7 @@ bool InstallOrUpdateAgentSkill(const SkillInstallStatus& status,
     }
     else
     {
-        const auto host = status.source.parent_path().parent_path() / L"SnowDesktop.exe";
+        const auto host = status.source.parent_path().parent_path() / L"Zonest.exe";
         auto binding = JsonValue::Object();
         const auto utf8 = host.u8string();
         binding.object.emplace("executablePath", JsonValue::String(

@@ -163,16 +163,15 @@ std::wstring DecodeLegacyRunCommand(
     return command;
 }
 
-bool IsSnowDesktopExecutable(std::wstring_view command) noexcept
+bool IsPortableDesktopExecutable(std::wstring_view command) noexcept
 {
     const std::wstring executable = RegisteredExecutablePath(command);
     if (executable.empty())
         return false;
     const std::wstring filename =
         std::filesystem::path(executable).filename().wstring();
-    return CompareStringOrdinal(filename.c_str(),
-        static_cast<int>(filename.size()), L"SnowDesktop.exe", -1,
-        TRUE) == CSTR_EQUAL;
+    return _wcsicmp(filename.c_str(), L"Zonest.exe") == 0 ||
+        _wcsicmp(filename.c_str(), L"SnowDesktop.exe") == 0;
 }
 
 snowdesktop::PortableAutoStartApprovalState DecodeLegacyApproval(
@@ -217,7 +216,7 @@ LegacyPortableAutoStart QueryLegacyPortableAutoStart() noexcept
     }
     result.command = DecodeLegacyRunCommand(result.run);
     if (result.command.empty() ||
-        !IsSnowDesktopExecutable(result.command))
+        !IsPortableDesktopExecutable(result.command))
     {
         return result;
     }

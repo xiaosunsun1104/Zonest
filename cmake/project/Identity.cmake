@@ -99,7 +99,7 @@ if(MSVC)
 endif()
 
 set(SNOWDESKTOP_FILE_DESCRIPTION "${SNOWDESKTOP_PRODUCT_NAME}")
-set(SNOWDESKTOP_ORIGINAL_FILENAME "SnowDesktop.exe")
+set(SNOWDESKTOP_ORIGINAL_FILENAME "Zonest.exe")
 set(SNOWDESKTOP_FILE_TYPE "VFT_APP")
 set(SNOWDESKTOP_LEGAL_COPYRIGHT
     "Copyright (c) SnowDesktop contributors; portions copyright (c) TranslucentTB contributors")

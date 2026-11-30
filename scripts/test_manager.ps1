@@ -348,7 +348,7 @@ function Invoke-FilteredTests {
 
     $blocked=@($selection.Tests|Where-Object {@($_.properties|Where-Object name -eq 'LABELS'|ForEach-Object {$_.value}) -contains 'environment-blocked'}|ForEach-Object {$_.name})
     if($blocked.Count){throw ('Environment blocked; required tests not executed: '+($blocked -join ', '))}
-    $hostExecutable=[IO.Path]::GetFullPath((Join-Path $repositoryRoot '.build\Release\SnowDesktop.exe'))
+    $hostExecutable=[IO.Path]::GetFullPath((Join-Path $repositoryRoot '.build\Release\Zonest.exe'))
     $needsHostRuntime = @($selection.Tests | Where-Object {
         $labels=@($_.properties | Where-Object name -eq 'LABELS' | ForEach-Object {$_.value})
         # Metadata works before the first build, when CTest omits command.
@@ -513,9 +513,9 @@ function Get-TestRunOptions {
 
 function Get-HostRuntimeLocks {
     $releaseRoots = @(Get-BuildOutputDirectories $repositoryRoot 'Release')
-    $runtimePrefixes = @($releaseRoots|ForEach-Object {(Join-Path $_ 'SnowDesktop.Runtime')+[IO.Path]::DirectorySeparatorChar})
+    $runtimePrefixes = @($releaseRoots|ForEach-Object {(Join-Path $_ 'Zonest.Runtime')+[IO.Path]::DirectorySeparatorChar})
     $hooks = @($releaseRoots|ForEach-Object {Join-Path $_ 'SnowDesktopTaskbarHook.dll'})
-    foreach ($process in @(Get-Process -Name SnowDesktop, snowwidget,
+    foreach ($process in @(Get-Process -Name Zonest, SnowDesktop, snowwidget,
             SnowDesktopWorkshopManager, SnowDesktopSteamBridge, SnowDesktopLauncher,
             SnowDesktopWallpaperInjector32 -ErrorAction SilentlyContinue)) {
         # Use the same creation-time-checked image query as product preflight.

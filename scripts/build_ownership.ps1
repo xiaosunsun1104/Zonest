@@ -249,7 +249,7 @@ function Invoke-ResourceCommit($Selection,[string]$Requests,[string]$MessageFile
     return ($result -join "`n" | ConvertFrom-Json)
 }
 function Get-BinaryEvidence($Current,[bool]$BuildPassed) {
-    $files=@('SnowDesktop.exe','snowwidget.exe','SnowDesktopLauncher.exe','SnowDesktopSteamBridge.exe','SnowDesktopWorkshopManager.exe')
+    $files=@('Zonest.exe','snowwidget.exe','SnowDesktopLauncher.exe','SnowDesktopSteamBridge.exe','SnowDesktopWorkshopManager.exe')
     $root=Join-Path $repositoryRoot '.build\Release'
     $evidence=@()
     foreach($relative in $files){

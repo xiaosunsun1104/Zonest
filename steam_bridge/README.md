@@ -92,7 +92,7 @@ in the local project list.
 The Bridge and Manager intentionally do not call
 `SteamAPI_RestartAppIfNecessary`: that API relaunches the product's configured
 primary executable rather than the helper that called it. Steam distributions
-inherit the launch context from `SnowDesktop.exe`; local helper development uses
+inherit the launch context from `Zonest.exe`; local helper development uses
 the guarded launcher above.
 
 Before testing uploads, enable ISteamUGC file transfer for the app and publish

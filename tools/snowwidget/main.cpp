@@ -55,7 +55,7 @@ void PrintUsage()
            " [--data-state ready|empty|loading|error|stale|permission-denied]"
            " [--background image-file]"
            " [--content-only]"
-           " [--storage key=value] [--host SnowDesktop.exe]\n"
+           " [--storage key=value] [--host Zonest.exe]\n"
         << "  snowwidget preview-native <collection|collection-group|file-group|file-categories|folder-mapping|calendar-panel|control-panel|tray-panel|resource-panel|status-bar|all> <output-directory>"
            " [--dpi N] [--locale CODE]"
            " [--appearance dark|light|glass-dark|glass-light|glass-transparent|acrylic-dark|acrylic-light]"
@@ -63,10 +63,10 @@ void PrintUsage()
            " [--transparent] [--content-only]"
            " [--icon-preset none|default|transparent-glass|dark-glass|light-glass] [--icon-only]"
            " [--canvas-width N] [--canvas-height N] [--padding N]"
-           " [--host SnowDesktop.exe]\n"
+           " [--host Zonest.exe]\n"
         << "  snowwidget validate <package-directory>\n"
-        << "  snowwidget pack <package-directory> <output.snowwidget> [--host SnowDesktop.exe] [--previous-package <archive.snowwidget>]\n"
-        << "  snowwidget verify-install <archive.snowwidget> [--host SnowDesktop.exe] [--previous-package <archive.snowwidget>]\n"
+        << "  snowwidget pack <package-directory> <output.snowwidget> [--host Zonest.exe] [--previous-package <archive.snowwidget>]\n"
+        << "  snowwidget verify-install <archive.snowwidget> [--host Zonest.exe] [--previous-package <archive.snowwidget>]\n"
         << "  snowwidget publish-local <package-directory> <catalog-directory>\n";
 }
 
@@ -206,15 +206,15 @@ std::optional<std::filesystem::path> FindPreviewHost(
     if (!executable.empty())
     {
         const auto bin = executable.parent_path();
-        if (auto host = accept(bin / L"SnowDesktop.exe")) return host;
+        if (auto host = accept(bin / L"Zonest.exe")) return host;
         auto bundledRoot = bin;
         for (int level = 0; level < 3 && bundledRoot.has_parent_path(); ++level)
             bundledRoot = bundledRoot.parent_path();
-        if (auto host = accept(bundledRoot / L"SnowDesktop.exe")) return host;
+        if (auto host = accept(bundledRoot / L"Zonest.exe")) return host;
     }
 
     wchar_t searched[32768]{};
-    const DWORD searchedLength = SearchPathW(nullptr, L"SnowDesktop.exe",
+    const DWORD searchedLength = SearchPathW(nullptr, L"Zonest.exe",
         nullptr, static_cast<DWORD>(std::size(searched)), searched, nullptr);
     if (searchedLength > 0 && searchedLength < std::size(searched))
         return accept(searched);
@@ -330,7 +330,7 @@ int VerifyArchiveInstall(const std::filesystem::path& archive,
         return 2;
     };
     const auto host = FindPreviewHost(options.host);
-    if (!host) return fail("SnowDesktop.exe not found; pass --host or set SNOWDESKTOP_HOST");
+    if (!host) return fail("Zonest.exe not found; pass --host or set SNOWDESKTOP_HOST");
     const auto resultPath = CreateResultPath();
     if (!resultPath) return fail("cannot reserve installation check result path");
     struct ResultFile
@@ -868,7 +868,7 @@ int wmain(int argc, wchar_t** argv)
         if (!host)
         {
             std::cerr << "{\"ok\":false,\"stage\":\"host.locate\","
-                "\"error\":\"SnowDesktop.exe was not found; pass --host or set SNOWDESKTOP_HOST\"}\n";
+                "\"error\":\"Zonest.exe was not found; pass --host or set SNOWDESKTOP_HOST\"}\n";
             return 1;
         }
         return RunNativePreviewHost(*host, argv[2], outputDirectory,
@@ -1281,7 +1281,7 @@ int wmain(int argc, wchar_t** argv)
         if (!host)
         {
             std::cerr << "{\"ok\":false,\"stage\":\"host.locate\","
-                "\"error\":\"SnowDesktop.exe was not found; pass --host or set SNOWDESKTOP_HOST\"}\n";
+                "\"error\":\"Zonest.exe was not found; pass --host or set SNOWDESKTOP_HOST\"}\n";
             return 1;
         }
         if (profiling)

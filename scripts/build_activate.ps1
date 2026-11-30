@@ -39,7 +39,9 @@ function Invoke-BuiltRuntimeActivation([string]$Root,$Artifact,[scriptblock]$Che
         return [pscustomobject]@{status='not-product-release';runId=$Artifact.manifest.runId}
     }
     $targetRoot=Resolve-CandidatePath $Root '.build/Release'
-    $executable=Resolve-CandidatePath $targetRoot 'SnowDesktop.exe'
+    $executable=Resolve-CandidatePath $targetRoot 'Zonest.exe'
+    $previousExecutable=Resolve-CandidatePath $targetRoot 'SnowDesktop.exe'
+    $applicationPaths=@($executable,$previousExecutable)
     $stateRoot=Resolve-CandidatePath $Root '.build/collaboration'
     $lease=$null;$rollbackStaging=$null;$rollbackId=$null;$removed=@()
     $result=[pscustomobject]@{schemaVersion=1;runId=$Artifact.manifest.runId;candidate=$Artifact.manifest.candidate;
@@ -120,9 +122,9 @@ function Invoke-BuiltRuntimeActivation([string]$Root,$Artifact,[scriptblock]$Che
                 [uint32]$ownerId=0
                 [void][SnowDesktop.Build.ActivationControl]::GetWindowThreadProcessId($window,[ref]$ownerId)
                 $observed=Get-Process -Id $ownerId -ErrorAction SilentlyContinue
-                if($observed -and $observed.Path -eq $executable){$process=$observed;break}
+                if($observed -and $observed.Path -in $applicationPaths){$process=$observed;break}
             }
-            $waitingForControl=-not $process -and @(Get-Process SnowDesktop -ErrorAction SilentlyContinue|Where-Object Path -eq $executable).Count
+            $waitingForControl=-not $process -and @(Get-Process Zonest,SnowDesktop -ErrorAction SilentlyContinue|Where-Object {$_.Path -in $applicationPaths}).Count
             if(-not $waitingForControl -or $controlClock.Elapsed.TotalSeconds -ge 4){break}
             & $CheckCancellation
             Start-Sleep -Milliseconds 200
@@ -130,9 +132,10 @@ function Invoke-BuiltRuntimeActivation([string]$Root,$Artifact,[scriptblock]$Che
         $arguments=''
         if($process){
             $result.oldPid=$ownerId
+            $runningExecutable=$process.Path
             $command=(Get-CimInstance Win32_Process -Filter ('ProcessId = '+$ownerId) -ErrorAction Stop).CommandLine
             $launch=[regex]::Match($command,'^\s*(?:"(?<exe>[^"]+)"|(?<exe>\S+))(?<args>.*)$')
-            if(-not $launch.Success -or [IO.Path]::GetFullPath($launch.Groups['exe'].Value) -ne $executable){throw 'Cannot preserve the running application arguments.'}
+            if(-not $launch.Success -or [IO.Path]::GetFullPath($launch.Groups['exe'].Value) -ne $runningExecutable){throw 'Cannot preserve the running application arguments.'}
             $arguments=$launch.Groups['args'].Value.Trim()
             # Internal handoff handles/PIDs describe the previous launch only.
             $arguments=([regex]::Replace($arguments,'(^|\s)--(?:wait-for-pid|watch-process-handle)=\d+(?=\s|$)',' ')).Trim()
@@ -197,7 +200,7 @@ function Invoke-BuiltRuntimeActivation([string]$Root,$Artifact,[scriptblock]$Che
                 if($item.hadOld){[IO.File]::Move($item.backup,$item.target)}
             }
             if($process){
-                $restored=Start-ActivatedApplication $executable $arguments
+                $restored=Start-ActivatedApplication $runningExecutable $arguments
                 $result.newPid=$restored.Id
             }
             $result.status='restored-after-failure'

@@ -42,7 +42,7 @@ if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) {
 }
 
 $hostRoot = Get-SnowDesktopDevelopmentOutput -RepositoryRoot $repositoryRoot -Configuration $Configuration
-$hostExecutable = Join-Path $hostRoot "SnowDesktop.exe"
+$hostExecutable = Join-Path $hostRoot "Zonest.exe"
 $packageTool = Join-Path $hostRoot "snowwidget.exe"
 if (-not (Test-Path -LiteralPath $hostExecutable -PathType Leaf) -or
     -not (Test-Path -LiteralPath $packageTool -PathType Leaf)) {

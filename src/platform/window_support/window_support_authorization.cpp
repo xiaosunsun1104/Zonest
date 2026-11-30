@@ -234,7 +234,7 @@ void InstallFiles(const std::filesystem::path& source, const std::wstring& hostI
         L"SnowDesktopDockMinimizeHook32.dll", L"SnowDesktopDockMinimizeHost32.exe"};
     for (const auto image : images)
     {
-        const auto privateImage = source / L"SnowDesktop.Runtime" / image;
+        const auto privateImage = source / L"Zonest.Runtime" / image;
         const auto from = std::filesystem::is_regular_file(privateImage) ? privateImage : source / image;
         const auto to = staging / image;
         RejectReparse(from);
@@ -380,7 +380,7 @@ DWORD ConfigureAuthorization(bool enabled, HWND owner, const std::function<void(
         const auto ownImage = ProcessImage(GetCurrentProcess());
         if (ownImage.empty()) return ERROR_PATH_NOT_FOUND;
         const auto directory = std::filesystem::path(ownImage).parent_path();
-        const auto privateImage = directory / L"SnowDesktop.Runtime" / protocol::HelperFilename;
+        const auto privateImage = directory / L"Zonest.Runtime" / protocol::HelperFilename;
         const auto executable = std::filesystem::is_regular_file(privateImage) ? privateImage : directory / protocol::HelperFilename;
         const std::wstring arguments = std::wstring(enabled ? L"--authorize " : L"--revoke ") + std::to_wstring(GetCurrentProcessId());
         SHELLEXECUTEINFOW info{sizeof(info)};
@@ -416,7 +416,7 @@ int RunAuthorizationCommand(bool enabled, DWORD requestingHost) noexcept
             !own.elevated || own.integrity < SECURITY_MANDATORY_HIGH_RID ||
             WaitForSingleObject(host.value, 0) != WAIT_TIMEOUT) return ERROR_ACCESS_DENIED;
         const auto hostImage = std::filesystem::path(ProcessImage(host.value));
-        if (_wcsicmp(hostImage.filename().c_str(), L"SnowDesktop.exe") != 0) return ERROR_ACCESS_DENIED;
+        if (_wcsicmp(hostImage.filename().c_str(), L"Zonest.exe") != 0) return ERROR_ACCESS_DENIED;
         if (!SelectHelperAuthorizationScope(HostAuthorizationKey(HostProcessIdentity(host.value)))) return ERROR_ACCESS_DENIED;
         // A timed-out setup can still be unwinding in Task Scheduler. A later
         // explicit retry must not interleave protected-file writes or revocation.

@@ -41,7 +41,7 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 echo.
-echo === Building SnowDesktop.exe and SnowDesktopSteamBridge.exe (Debug) ===
+echo === Building Zonest.exe and SnowDesktopSteamBridge.exe (Debug) ===
 "%SNOWDESKTOP_ENTRY_POWERSHELL%" -NoProfile -File scripts\build_command.ps1 -Operation build -Preset debug
 if %ERRORLEVEL% NEQ 0 (
     echo SnowDesktop build FAILED
@@ -74,10 +74,10 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo === Build complete ===
-echo SnowDesktop.exe: .build_debug\Debug\SnowDesktop.exe
+echo Zonest.exe: .build_debug\Debug\Zonest.exe
 echo Steam bridge: .build_debug\Debug\SnowDesktopSteamBridge.exe
-echo Runtime directory: .build_debug\Debug\SnowDesktop.Runtime
-echo Wallpaper Engine 64-bit Hook: .build_debug\Debug\SnowDesktop.Runtime\SnowDesktopWallpaperHook.dll
-echo Wallpaper Engine 32-bit Hook: .build_debug\Debug\SnowDesktop.Runtime\SnowDesktopWallpaperHook32.dll
-echo Wallpaper Engine 32-bit injector: .build_debug\Debug\SnowDesktop.Runtime\SnowDesktopWallpaperInjector32.exe
+echo Runtime directory: .build_debug\Debug\Zonest.Runtime
+echo Wallpaper Engine 64-bit Hook: .build_debug\Debug\Zonest.Runtime\SnowDesktopWallpaperHook.dll
+echo Wallpaper Engine 32-bit Hook: .build_debug\Debug\Zonest.Runtime\SnowDesktopWallpaperHook32.dll
+echo Wallpaper Engine 32-bit injector: .build_debug\Debug\Zonest.Runtime\SnowDesktopWallpaperInjector32.exe
 exit /b 0

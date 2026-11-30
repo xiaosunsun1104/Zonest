@@ -8,11 +8,11 @@
 
 便携版面向 **Windows 11 x64**。[打开下载页](https://github.com/xiaosunsun1104/Zonest/releases/latest)
 
-1. 在发布页的 **Assets** 中下载 `Zonest-portable-x64-*.zip`。
+1. 在发布页的 **Assets** 中下载 `Zonest-1.0.0-Windows-x64.zip`。
 2. 右键 ZIP，选择「全部解压缩」。
-3. 打开解压后的文件夹，双击 **`SnowDesktop.exe`**。如果资源管理器隐藏了扩展名，它会显示为 **SnowDesktop**，文件类型是「应用程序」。
+3. 打开解压后的 **Zonest** 文件夹，双击 **`Zonest.exe`**。如果资源管理器隐藏了扩展名，找文件类型为「应用程序」的 **Zonest**。
 
-启动程序需要和解压出来的运行库放在同一目录。发布页也提供 `SHA256SUMS.txt` 供校验。
+保留解压后的完整目录结构，包括 `Zonest.Runtime`。发布页提供校验文件。
 
 ## 界面预览
 

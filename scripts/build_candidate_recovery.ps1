@@ -32,7 +32,7 @@ function Test-CompleteProductImage([string]$Path) {
 }
 function Repair-CandidateProductLink($Context) {
     $output=$Context.output
-    $exe=Resolve-CandidatePath $output 'Release/SnowDesktop.exe'
+    $exe=Resolve-CandidatePath $output 'Release/Zonest.exe'
     if(Test-CompleteProductImage $exe){return}
     $tracker=Resolve-CandidatePath $output 'SnowDesktop.dir/Release/SnowDesktop.tlog'
     $logs=@()

@@ -346,7 +346,7 @@ function Enable-SnowDesktopPrivateRuntimeAssembly {
         [Parameter(Mandatory = $true)][string]$BuildOutput,
         [Parameter(Mandatory = $true)][string]$PackageRoot,
         [Parameter(Mandatory = $true)][string]$Version,
-        [string]$RuntimeDirectory = "SnowDesktop.Runtime",
+        [string]$RuntimeDirectory = "Zonest.Runtime",
         [string[]]$AdditionalRuntimeDlls = @(),
         [string[]]$AdditionalExecutables = @()
     )
@@ -366,9 +366,9 @@ function Enable-SnowDesktopPrivateRuntimeAssembly {
     if (-not (Test-Path -LiteralPath $runtimeRoot -PathType Container)) {
         throw "Private runtime directory was not found: $runtimeRoot"
     }
-    $executable = Join-Path $PackageRoot "SnowDesktop.exe"
+    $executable = Join-Path $PackageRoot "Zonest.exe"
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
-        throw "SnowDesktop.exe was not found in the package root: $PackageRoot"
+        throw "Zonest.exe was not found in the package root: $PackageRoot"
     }
 
     $runtimeDlls = [System.Collections.Generic.HashSet[string]]::new(

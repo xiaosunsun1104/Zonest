@@ -57,7 +57,7 @@ Shell、系统数据、存储或其他副作用 API。命令输出文件数、�
 显示器摘要固定标记为 unavailable；accent、无障碍默认值、region、UTC 时区和输入语言也由
 所选 locale 的确定性预览环境提供，不读取开发机对应设置。命令返回包含稳定 `stage`、最终像素
 尺寸、栅格尺寸、DPI、locale、基础 theme、appearance、dataState 和 background 的 JSON。复制到
-SnowDesktop 安装目录外的 CLI 可用 `--host <SnowDesktop.exe>` 或 `SNOWDESKTOP_HOST` 指定宿主。
+SnowDesktop 安装目录外的 CLI 可用 `--host <Zonest.exe>` 或 `SNOWDESKTOP_HOST` 指定宿主。
 
 运行 `snowwidget permissions <组件目录>` 可从宿主同一权限 descriptor、公共函数目录和 system
 topic/task 目录生成机器可读报告。每个必选/可选声明包含风险类别、是否需要用户同意以及受该权限

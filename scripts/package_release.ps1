@@ -26,7 +26,7 @@ $repositoryRoot = [System.IO.Path]::GetFullPath(
 $packagingDirectory = Join-Path $repositoryRoot "packaging"
 $buildOutput = Join-Path $repositoryRoot ".build\Release"
 $artifactsRoot = Join-Path $repositoryRoot "artifacts"
-$runtimeDirectory = "SnowDesktop.Runtime"
+$runtimeDirectory = "Zonest.Runtime"
 Import-Module (Join-Path $scriptDirectory "deployment_payload.psm1") -Force
 
 function Assert-ChildPath {
@@ -109,7 +109,7 @@ function Copy-Payload {
     param([Parameter(Mandatory = $true)][string]$Destination)
 
     $requiredFiles = @(
-        (Join-Path $buildOutput "SnowDesktop.exe"),
+        (Join-Path $buildOutput "Zonest.exe"),
         (Join-Path $buildOutput "snowwidget.exe"),
         (Join-Path $repositoryRoot "LICENSE"),
         (Join-Path $repositoryRoot "THIRD_PARTY_NOTICES.md"),
@@ -269,10 +269,10 @@ function New-SnowDesktopPackageResourceIndex {
 
     # Keep the Windows App SDK component PRIs visible so MakePri merges their
     # Microsoft.UI and Microsoft.UI.Xaml resource maps into the package graph.
-    # SnowDesktop.pri already indexes the app XBF files, while the executable-
+    # Zonest.pri already indexes the app XBF files, while the executable-
     # root WinUI assets duplicate entries supplied by the component PRI. Hide
     # only those two inputs during indexing, then restore the package payload.
-    $relativeInputs = @("SnowDesktop.pri", "Microsoft.UI.Xaml")
+    $relativeInputs = @("Zonest.pri", "Microsoft.UI.Xaml")
     New-Item -ItemType Directory -Path $HoldingRoot -Force | Out-Null
     $movedInputs = @()
     try {
@@ -401,22 +401,24 @@ if ($OutputDirectory -ne $versionOutputRoot -and -not $OutputDirectory.StartsWit
     throw 'Release artifacts must remain under the original repository version directory.'
 }
 foreach ($inputRoot in @($packagingContext.source,$packagingContext.runtime)) {
-    $destructiveStage = Join-Path $OutputDirectory 'staging'
+    $destructiveStage = Join-Path $OutputDirectory $(if ($PortableOnly) { 'portable-staging' } else { 'staging' })
     if ($inputRoot -eq $destructiveStage -or $inputRoot.StartsWith($destructiveStage+'\',[StringComparison]::OrdinalIgnoreCase) -or
         $destructiveStage.StartsWith($inputRoot+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Release staging overlaps a saved packaging input.' }
 }
 
 if ($PortableOnly) {
     $stagingRoot = Join-Path $OutputDirectory "portable-staging"
-    $portablePath = Join-Path $OutputDirectory "Zonest-portable-x64-$($versionParts[0..2] -join '.').zip"
+    $appStage = Join-Path $stagingRoot "Zonest"
+    $portablePath = Join-Path $OutputDirectory "Zonest-$($versionParts[0..2] -join '.')-Windows-x64.zip"
     $checksumsPath = Join-Path $OutputDirectory "SHA256SUMS.txt"
 
     Reset-Directory -Path $stagingRoot
     try {
-        Copy-Payload -Destination $stagingRoot
+        New-Item -ItemType Directory -Path $appStage | Out-Null
+        Copy-Payload -Destination $appStage
         Assert-SnowDesktopPackagingContext $packagingContext
         Remove-OutputFile -Path $portablePath
-        Compress-Archive -Path (Join-Path $stagingRoot "*") `
+        Compress-Archive -LiteralPath $appStage `
             -DestinationPath $portablePath -CompressionLevel Optimal
         "$(Get-Sha256 -Path $portablePath)  $([IO.Path]::GetFileName($portablePath))" |
             Set-Content -LiteralPath $checksumsPath -Encoding ascii
@@ -685,7 +687,7 @@ if ($signArguments.Count -gt 0) {
     $signed = $true
 }
 
-$pdbPath = Join-Path $buildOutput "SnowDesktop.pdb"
+$pdbPath = Join-Path $buildOutput "Zonest.pdb"
 if (-not (Test-Path -LiteralPath $pdbPath -PathType Leaf)) {
     throw "Release symbols were not found: $pdbPath"
 }

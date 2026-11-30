@@ -454,7 +454,7 @@ try {
                     $saved=Read-EntryJson (Join-Path $stateRoot ('runs/'+$CandidateRun+'.json'))
                     $commonBatch=Get-Field $request 'batch'
                     if((Get-Field $request 'action') -eq 'batch' -and $commonBatch -match '^[a-f0-9]{32}$'){
-                        if($Files.Replace('\','/') -match '(^|,)\.build/Release/'){throw 'Use runtime-relative paths with -CandidateRun, for example -Files SnowDesktop.exe.'}
+                        if($Files.Replace('\','/') -match '(^|,)\.build/Release/'){throw 'Use runtime-relative paths with -CandidateRun, for example -Files Zonest.exe.'}
                         $common=Read-Result $commonBatch
                         $member=@(Get-Field $common 'participants' @()|Where-Object id -eq $source.id)|Select-Object -First 1
                         if($common -and $common.runId -eq $CandidateRun -and $member){

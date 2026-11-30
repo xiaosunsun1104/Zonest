@@ -3,7 +3,7 @@
 function Test-IsolatedOutput([string]$Root) {
     $releaseRoot = [IO.Path]::GetFullPath((Join-Path $Root '.build\Release'))
     $testRoot = Join-Path $releaseRoot 'tests'
-    $runtimeRoot = Join-Path $releaseRoot 'SnowDesktop.Runtime'
+    $runtimeRoot = Join-Path $releaseRoot 'Zonest.Runtime'
     $tests = @(Get-ChildItem -LiteralPath $testRoot -File -Filter 'SnowDesktop*Tests.exe' -ErrorAction Stop)
     $rootTests = @(Get-ChildItem -LiteralPath $releaseRoot -File -Filter 'SnowDesktop*Tests.exe' -ErrorAction Stop)
     $rootDlls = @(Get-ChildItem -LiteralPath $releaseRoot -File -Filter '*.dll' -ErrorAction Stop)

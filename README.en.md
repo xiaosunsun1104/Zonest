@@ -8,11 +8,11 @@ Zonest brings together code from open-source desktop organizers. Group apps and 
 
 The portable build targets **Windows 11 x64**. [Open the download page](https://github.com/xiaosunsun1104/Zonest/releases/latest)
 
-1. Download `Zonest-portable-x64-*.zip` from the release's **Assets**.
+1. Download `Zonest-1.0.0-Windows-x64.zip` from the release's **Assets**.
 2. Right-click the ZIP and choose **Extract All**.
-3. Open the extracted folder and double-click **`SnowDesktop.exe`**. If Explorer hides file extensions, look for the **SnowDesktop** application.
+3. Open the extracted **Zonest** folder and double-click **`Zonest.exe`**. If Explorer hides file extensions, look for the **Zonest** application.
 
-Keep the executable alongside the runtime files from the ZIP. The release also provides `SHA256SUMS.txt` to verify the download.
+Keep the extracted folder structure intact, including `Zonest.Runtime`. The release also provides a checksum.
 
 ## Preview and features
 

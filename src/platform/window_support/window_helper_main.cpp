@@ -107,7 +107,7 @@ bool AcceptedHost(HANDLE connection, DWORD expectedProcess, Handle& owner)
     owner.value = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, process);
     if (!owner.value || !SameInteractiveUser(owner.value)) return false;
     const auto path = std::filesystem::path(ProcessImage(owner.value));
-    if (_wcsicmp(path.filename().c_str(), L"SnowDesktop.exe") != 0) return false;
+    if (_wcsicmp(path.filename().c_str(), L"Zonest.exe") != 0) return false;
     const auto identityPath = HelperDirectory() / L"host-path.bin";
     const auto bytes = std::filesystem::file_size(identityPath);
     if (!bytes || bytes > 65534 || bytes % sizeof(wchar_t)) return false;

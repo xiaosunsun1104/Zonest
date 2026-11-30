@@ -5,6 +5,7 @@ add_executable(SnowDesktop WIN32
     src/resources/resource.rc
     "${SNOWDESKTOP_EXE_VERSION_RESOURCE}"
 )
+set_target_properties(SnowDesktop PROPERTIES OUTPUT_NAME "Zonest")
 source_group(TREE "${CMAKE_SOURCE_DIR}/src" PREFIX "Source" FILES
     ${SNOWDESKTOP_SOURCES}
     src/resources/resource.rc)

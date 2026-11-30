@@ -165,7 +165,7 @@ int wmain(int argc, wchar_t** argv)
     const WORD machine = cross ? IMAGE_FILE_MACHINE_I386 : kTestMachine;
     auto entrySource = std::filesystem::path(argv[1 + offset]);
     if (!std::filesystem::is_regular_file(entrySource))
-        entrySource = entrySource.parent_path() / L"SnowDesktop.Runtime" / entrySource.filename();
+        entrySource = entrySource.parent_path() / L"Zonest.Runtime" / entrySource.filename();
     const DWORD owner = GetCurrentProcessId();
     const auto root = std::filesystem::temp_directory_path() /
         (L"SnowDesktop-hook-entry-test-" + std::to_wstring(owner) + L"-" + std::to_wstring(GetTickCount64()));

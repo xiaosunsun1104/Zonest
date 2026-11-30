@@ -1131,7 +1131,7 @@ int TryRunWidgetAuthorPreviewHostCommand(bool& handled)
 bool CheckWidgetArchiveInstallation(const std::filesystem::path& archive,
     std::string& error)
 {
-    const auto host = std::filesystem::path(GetExecutableDirectoryPath()) / L"SnowDesktop.exe";
+    const auto host = std::filesystem::path(GetExecutableDirectoryPath()) / L"Zonest.exe";
     const auto resultPath = archive.parent_path() / L"install-check.json";
     using snowdesktop::auto_start_launch::QuoteArgument;
     std::wstring command = QuoteArgument(host.wstring()) +

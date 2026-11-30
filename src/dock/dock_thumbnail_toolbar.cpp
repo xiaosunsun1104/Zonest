@@ -124,7 +124,7 @@ struct Client::State
                 {
                     const auto root = std::filesystem::path(GetDataDirectoryPath());
                     const auto result = taskbar_hook::RunTaskbarSymbolHelper(
-                        std::filesystem::path(GetExecutableDirectoryPath()) / L"SnowDesktop.exe", root / L"ShellHookSymbols", stop);
+                        std::filesystem::path(GetExecutableDirectoryPath()) / L"Zonest.exe", root / L"ShellHookSymbols", stop);
                     if (result.thumbnailError == ERROR_SUCCESS) adapter = result.thumbnail;
                     else
                     {

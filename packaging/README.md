@@ -162,7 +162,7 @@ artifacts\
 
 ## 包内容与运行模式
 
-携带版和 MSIX 使用同一份 `SnowDesktop.exe` 与运行时载荷。程序在运行时检查包身份：
+携带版和 MSIX 使用同一份 `Zonest.exe` 与运行时载荷。程序在运行时检查包身份：
 
 - 携带版将数据写入 `exe\data`；
 - MSIX 将数据写入 `LocalState\data`；
@@ -180,7 +180,7 @@ PRI、XBF、WinMD、资源文件、哈希及官方 `package.appxfragment`；携�
 路径穿越、大小写冲突、缺失文件及哈希不一致。MSIX 还会把清单列出的官方
 activatable-class 扩展合并进 `AppxManifest.xml`，因此目标机器无需预装 Windows
 App SDK Runtime。清单中来源为 Windows App SDK、Windows ML 和 WebView2 的运行时
-DLL、PRI、WinMD、XAML 资源及语言卫星文件统一放在 `SnowDesktop.Runtime` 私有程序集
+DLL、PRI、WinMD、XAML 资源及语言卫星文件统一放在 `Zonest.Runtime` 私有程序集
 目录；SnowDesktop 自带的任务栏/壁纸 Hook 与 32 位注入器也放在该目录。主程序的 XBF、
 PRI、WinMD 与应用资源仍保留在包根目录。打包脚本会将主程序内嵌
 WinRT 激活清单迁移到私有程序集清单，并同步重写 MSIX activatable-class 路径。
@@ -208,7 +208,7 @@ Windows SDK `makepri.exe` 创建 `resources.pri`。16–48 像素使用简化图
 60–256 像素使用完整图标。MSIX 的包级 PRI 会合入 Windows App SDK 自带的
 `Microsoft.UI`、`Microsoft.UI.Xaml` 和运行时资源图，使安装态 WinUI 能加载主题
 字典。生成索引时只暂时排除已经由应用 PRI 或组件 PRI 覆盖的重复输入，完成后会
-恢复 `SnowDesktop.pri` 与 WinUI 根目录资源，并校验上述组件资源图确实存在。
+恢复 `Zonest.pri` 与 WinUI 根目录资源，并校验上述组件资源图确实存在。
 
 包清单中的支持语言由 `lang\*.json` 文件名自动生成。文件名必须是有效的
 BCP-47 语言标签，例如 `en-US.json`、`zh-CN.json`。默认语言 `en-US`（如果

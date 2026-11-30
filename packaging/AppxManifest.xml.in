@@ -29,7 +29,7 @@
   <Applications>
     <Application
       Id="SnowDesktop"
-      Executable="SnowDesktop.exe"
+      Executable="Zonest.exe"
       EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
         DisplayName="@DISPLAY_NAME@"
@@ -40,7 +40,7 @@
       <Extensions>
         <uap5:Extension
           Category="windows.appExecutionAlias"
-          Executable="SnowDesktop.exe"
+          Executable="Zonest.exe"
           EntryPoint="Windows.FullTrustApplication">
           <uap5:AppExecutionAlias>
             <uap5:ExecutionAlias Alias="SnowDesktopStore.exe" />
@@ -51,7 +51,7 @@
              removes this legacy extension. -->
         <desktop:Extension
           Category="windows.startupTask"
-          Executable="SnowDesktop.exe"
+          Executable="Zonest.exe"
           EntryPoint="Windows.FullTrustApplication">
           <desktop:StartupTask
             TaskId="SnowDesktopStartup"

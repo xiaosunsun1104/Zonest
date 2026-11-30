@@ -15,7 +15,7 @@ namespace snowdesktop::deployment
 {
 /**
  * @brief 获取随软件分发的运行文件路径。
- * @details 优先使用 exe 同目录的 SnowDesktop.Runtime 子目录；开发构建仍兼容
+ * @details 优先使用 exe 同目录的 Zonest.Runtime 子目录；开发构建仍兼容
  * 旧的 exe 同目录布局。
  * @param filename 不包含目录的文件名。
  */

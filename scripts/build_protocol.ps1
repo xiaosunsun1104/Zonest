@@ -334,7 +334,7 @@ function Write-BatchBuildAdvice($Plan,$InputStart) {
     $binding=Get-Field $saved 'candidateBinding'
     $product=Get-Field $saved 'productBuild'
     if((Get-Field $binding 'originalInputDigest') -eq $InputStart.digest -and $product -and $product.exitCode -eq 0 -and
-        [IO.File]::Exists((Join-Path $repositoryRoot ('.build/candidate-artifacts/'+$id+'/runtime/SnowDesktop.exe')))){
+        [IO.File]::Exists((Join-Path $repositoryRoot ('.build/candidate-artifacts/'+$id+'/runtime/Zonest.exe')))){
         [Console]::Error.WriteLine('Build advice: active Run '+$id+' already built matching checkout inputs. Verify its toolchain, saved product and requested test binaries before considering no-build verification; the declared plan is unchanged.')
     }
 }

@@ -327,7 +327,7 @@ function Get-BuildOccupancy {
     $explorerHookLoaded = $false
     $buildHook = [System.IO.Path]::GetFullPath((Join-Path `
         $repositoryRoot `
-        ".build\Release\SnowDesktop.Runtime\SnowDesktopTaskbarHook.dll"))
+        ".build\Release\Zonest.Runtime\SnowDesktopTaskbarHook.dll"))
     try {
         $explorerHookLoaded = @(Get-Process `
             -Name "explorer" -ErrorAction Stop |

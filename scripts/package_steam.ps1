@@ -43,7 +43,7 @@ function Get-TextSha256 {
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = [System.IO.Path]::GetFullPath(
     (Join-Path $scriptDirectory ".."))
-$runtimeDirectory = "SnowDesktop.Runtime"
+$runtimeDirectory = "Zonest.Runtime"
 Import-Module (Join-Path $scriptDirectory "deployment_payload.psm1") -Force
 Import-Module (Join-Path $scriptDirectory "steam_packaging_paths.psm1") -Force
 if ($ArtifactRun) {
@@ -97,7 +97,7 @@ $runtimeFiles = @(
     "steam_api64.dll"
 )
 $required = @(
-    "SnowDesktop.exe",
+    "Zonest.exe",
     "SnowDesktopHookEntry.dll",
     "SnowDesktopHookEntry32.dll",
     "SnowDesktopTaskbarHook.dll",
@@ -306,8 +306,8 @@ $distributionFileMetadata = @(Get-ChildItem -LiteralPath $distribution `
         }
     } | Sort-Object path)
 if ($distributionFileMetadata.Count -eq 0 -or
-    -not ($distributionFileMetadata.path -ccontains "SnowDesktop.exe")) {
-    throw "The Steam distribution does not contain SnowDesktop.exe."
+    -not ($distributionFileMetadata.path -ccontains "Zonest.exe")) {
+    throw "The Steam distribution does not contain Zonest.exe."
 }
 $distributionIdentity = [string]::Join("`n", @(
     $distributionFileMetadata | ForEach-Object {

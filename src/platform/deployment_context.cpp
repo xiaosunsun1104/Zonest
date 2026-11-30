@@ -40,7 +40,7 @@ namespace
 #define SNOWDESKTOP_WIDEN(value) SNOWDESKTOP_WIDEN_INNER(value)
 
 constexpr wchar_t kStartupTaskId[] = L"SnowDesktopStartup";
-constexpr wchar_t kRuntimeDirectory[] = L"SnowDesktop.Runtime";
+constexpr wchar_t kRuntimeDirectory[] = L"Zonest.Runtime";
 constexpr wchar_t kTaskbarHookFilename[] = L"SnowDesktopTaskbarHook.dll";
 std::mutex injectableDeploymentMutex;
 constexpr wchar_t kRuntimeHookOwnerLockFilename[] = L".owner.lock";

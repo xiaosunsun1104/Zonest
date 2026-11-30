@@ -12,16 +12,16 @@ function(snowdesktop_add_product_build target)
     add_dependencies("${target}" ${ARGN})
 endfunction()
 
-# The arranger replaces SnowDesktop.Runtime. Keep linker state and import
+# The arranger replaces Zonest.Runtime. Keep linker state and import
 # libraries outside it, while producing runtime files at their final paths.
 function(snowdesktop_private_runtime_target target output_root)
     set_target_properties("${target}" PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "$<1:${output_root}/SnowDesktop.Runtime>"
+        RUNTIME_OUTPUT_DIRECTORY "$<1:${output_root}/Zonest.Runtime>"
         PDB_OUTPUT_DIRECTORY "$<1:${output_root}>"
         ARCHIVE_OUTPUT_DIRECTORY "$<1:${output_root}>")
     foreach(configuration DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
         set_target_properties("${target}" PROPERTIES
-            RUNTIME_OUTPUT_DIRECTORY_${configuration} "$<1:${output_root}/SnowDesktop.Runtime>"
+            RUNTIME_OUTPUT_DIRECTORY_${configuration} "$<1:${output_root}/Zonest.Runtime>"
             PDB_OUTPUT_DIRECTORY_${configuration} "$<1:${output_root}>"
             ARCHIVE_OUTPUT_DIRECTORY_${configuration} "$<1:${output_root}>")
     endforeach()

@@ -12,7 +12,7 @@ param(
     [Parameter(Mandatory = $true)][string]$WindowsMlNoticePath,
     [Parameter(Mandatory = $true)][string]$WebView2LicensePath,
     [Parameter(Mandatory = $true)][string]$WebView2NoticePath,
-    [string]$ApplicationPriFileName = "SnowDesktop.pri"
+    [string]$ApplicationPriFileName = "Zonest.pri"
 )
 
 Set-StrictMode -Version Latest

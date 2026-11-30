@@ -213,7 +213,7 @@ bool SameExecutablePath(
 UnifiedAutoStartOwner OwnerFromArguments(std::wstring_view arguments)
 {
     // Ownership is a command-line token, not the byte-for-byte entire command.
-    const std::wstring command = L"SnowDesktop.exe " + std::wstring(arguments);
+    const std::wstring command = L"Zonest.exe " + std::wstring(arguments);
     int count = 0;
     LPWSTR* values = CommandLineToArgvW(command.c_str(), &count);
     if (!values) Check(HRESULT_FROM_WIN32(GetLastError()), L"CommandLineToArgvW");

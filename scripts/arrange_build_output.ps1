@@ -122,12 +122,12 @@ $version = (Get-Content -LiteralPath `
 if ($version -notmatch "^[1-9][0-9]*\.[0-9]+\.[0-9]+\.0$") {
     throw "version.json must use Store-compatible A.B.C.0 format."
 }
-$application = Join-Path $BuildOutput "SnowDesktop.exe"
+$application = Join-Path $BuildOutput "Zonest.exe"
 if (-not (Test-Path -LiteralPath $application -PathType Leaf)) {
     throw "SnowDesktop build executable was not found: $application"
 }
 
-$runtimeDirectory = "SnowDesktop.Runtime"
+$runtimeDirectory = "Zonest.Runtime"
 $runtimeRoot = Join-Path $BuildOutput $runtimeDirectory
 $deploymentModule = Join-Path $scriptDirectory "deployment_payload.psm1"
 Import-Module $deploymentModule -Force

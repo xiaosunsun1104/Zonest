@@ -32,7 +32,7 @@
 明确的全空计划直接发布 skipped，不复制源码、不创建Run或编译槽，也不计作测试通过。
 捕获失败、所有者退出或部分发布均保留证据，只能按原尝试显式检查/恢复；没有超时接管或自动重启。
 独立候选进程操作只检查私有输出；原工作区的应用和Shell不参与其构建产物替换。
-私有 Release 的 `SnowDesktop.exe` 缺失或 PE 节不完整时，执行器在原租约内把无效文件和该目标的链接跟踪移到 `collaboration/link-recovery/`，保留编译对象再走正常编译命令。
+私有 Release 的 `Zonest.exe` 缺失或 PE 节不完整时，执行器在原租约内把无效文件和该目标的链接跟踪移到 `collaboration/link-recovery/`，保留编译对象再走正常编译命令。
 应用控制窗口短时不可用时，激活会在同一租约内等待最多 4 秒，随后返回原 Run 的补切命令。
 明确恢复上一轮可用 `scripts/build_activate.ps1 -ArtifactRun PREVIOUS -RollbackFrom CURRENT`。回退比对当前激活和两个产品清单，以现有运行文件、旧产物或激活备份中的匹配文件恢复。只处理产品清单内的路径，验证失败时保留当前版本。
 回退另存 `.build/collaboration/<id>.rollback.json`，保留原始激活回执和防止过期候选覆盖的时间上限。
@@ -145,7 +145,7 @@ WinUI 的 XAML 引用优先使用已解析的 `WinMDReferenceToCompile`，从 C+
 
 - `release_manager.ps1`：统一发布状态、打包、本地合并及官方源码仓库发布流程；
 - `package_release.ps1`：生成携带版、MSIX、符号包和商店上传包；
-- `package_steam.ps1`：生成 Steam 专属载荷，只允许在 `SnowDesktop.Runtime` 中携带 `steam_api64.dll`，拒绝 SDK 头文件、导入库、工具和 `steam_appid.txt`；
+- `package_steam.ps1`：生成 Steam 专属载荷，只允许在 `Zonest.Runtime` 中携带 `steam_api64.dll`，拒绝 SDK 头文件、导入库、工具和 `steam_appid.txt`；
 - `steam_pipe.ps1`：为 Steam 专属载荷生成 SteamPipe VDF，支持不上传的 Preview、固定私有开发分支上传和独立确认的公开分支上传；
 - `write_deployment_manifest.ps1`：由 MSBuild 调用，生成确定性的 WinAppSDK 自包含部署清单；
 
@@ -210,7 +210,7 @@ Release/Debug 预设分别构建 `SnowDesktopReleaseBuild` / `SnowDesktopDebugBu
 一次构建 Hook 和 injector；主项目的 32 位 Dock 子构建通过同一受保护入口记录编译遥测，
 独立诊断输出沿用普通 CMake 构建。聚合只合并图遍历，不跳过执行权检查或依赖。
 
-内部 Hook DLL、32 位 Dock host 和壁纸 injector 直接输出至 `SnowDesktop.Runtime`，
+内部 Hook DLL、32 位 Dock host 和壁纸 injector 直接输出至 `Zonest.Runtime`，
 PDB 与导入库留在 Release/Debug 根目录，增量链接状态留在原中间目录。整理脚本仍校验并
 重建私有运行时，但不会再移走链接器声明的输出。依赖整理前根目录 DLL 的外部工具应改用
 私有目录；发行目录与现有打包接口保持一致。首次采用新路径需重新链接，不能计作热构建样本。
@@ -479,18 +479,18 @@ CTest 命令/属性摘要和执行环境摘要。采集在目标生成后、测�
 升级前已冻结的运行器副本继续执行原清理策略，新保留机制以运行器采用本版脚本为准。
 
 ```bat
-scripts\build.bat acceptance-start ID -Batch B -Revision R -TaskRevision T -AcceptanceCriterion "原始样本出现预期结果" -Files .build/Release/SnowDesktop.exe
-scripts\build.bat acceptance-start ID -CandidateRun RUN -TaskRevision T -AcceptanceCriterion "原始样本出现预期结果" -Files SnowDesktop.exe
+scripts\build.bat acceptance-start ID -Batch B -Revision R -TaskRevision T -AcceptanceCriterion "原始样本出现预期结果" -Files .build/Release/Zonest.exe
+scripts\build.bat acceptance-start ID -CandidateRun RUN -TaskRevision T -AcceptanceCriterion "原始样本出现预期结果" -Files Zonest.exe
 scripts\build.bat acceptance-list ID -Batch B
 scripts\build.bat acceptance-complete ID -TaskRevision T -AcceptanceId A -AcceptanceOutcome passed -Reporter user -Reference "实际反馈或证据位置" -Notes "原始样本、观察步骤和结果"
-scripts\build.bat acceptance-record ID -SourceTask ORIGINAL -Batch B -Revision R -TaskRevision T -Files SnowDesktop.exe -AcceptanceCriterion "实际条件" -Reporter user -Reference "实际反馈" -Notes "观察步骤和结论"
+scripts\build.bat acceptance-record ID -SourceTask ORIGINAL -Batch B -Revision R -TaskRevision T -Files Zonest.exe -AcceptanceCriterion "实际条件" -Reporter user -Reference "实际反馈" -Notes "观察步骤和结论"
 scripts\build.bat acceptance-commit ID -TaskRevision T -AcceptanceId A -MessageFile C:\Temp\verified.txt
 ```
 
 开始时要求候选已通过且输入稳定、任务需求修订一致，运行文件须属于该候选的输入、已记录构建输出或测试输出。
 旧格式缺少需求关联、未验证的现有输出以及路径链接均不推断为可验收候选。文件关联表示可核对的文件身份，
 实际进程加载与可见行为仍由观察和引用证明，不能仅凭文件哈希宣称实机通过。
-独立候选 Run 使用 `-CandidateRun`，不填写批次或编辑修订。运行文件的 `-Files` 相对该 Run 保存的 runtime 目录填写，例如 `SnowDesktop.exe`；此入口不接受运行文件的绝对路径或 `.build/Release/` 前缀。未匹配的路径须为原快照中仍存在的源码输入，按仓库相对路径核对内容对象与实际加载源文件。验收结束再次核对所选源码，源码改变则拒绝通过；无关源码变化不影响所选文件。链接、快照外文件及缺失对象不允许用于验收，不把源码输入标成测试输出。
+独立候选 Run 使用 `-CandidateRun`，不填写批次或编辑修订。运行文件的 `-Files` 相对该 Run 保存的 runtime 目录填写，例如 `Zonest.exe`；此入口不接受运行文件的绝对路径或 `.build/Release/` 前缀。未匹配的路径须为原快照中仍存在的源码输入，按仓库相对路径核对内容对象与实际加载源文件。验收结束再次核对所选源码，源码改变则拒绝通过；无关源码变化不影响所选文件。链接、快照外文件及缺失对象不允许用于验收，不把源码输入标成测试输出。
 第4版批次验收用 `-Batch/-Revision` 绑定实际成员和需求修订，兼容识别 `.build/Release/` 前缀。`-CandidateRun` 指向共同 Run 时会解析同一成员检查点，找不到时提示批次入口。
 原工作区可以继续编辑，第1～3版批次原有的当前输入核对保持不变。
 它要求提交时保存的需求修订及通过且输入稳定的运行记录，核对 Run、快照、清单和逐文件哈希；

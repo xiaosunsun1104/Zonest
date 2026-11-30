@@ -263,9 +263,9 @@ function Get-PayloadFiles {
             Length = [int64]$file.Length
         }
     }
-    $executable = Join-Path $PayloadRoot "SnowDesktop.exe"
+    $executable = Join-Path $PayloadRoot "Zonest.exe"
     if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) {
-        throw "Local development payload must contain SnowDesktop.exe at its root."
+        throw "Local development payload must contain Zonest.exe at its root."
     }
     return @($relativeFiles | Sort-Object RelativePath)
 }
@@ -321,7 +321,7 @@ if (Test-SameOrDescendantPath -Path $payloadRoot -Root $installRoot) {
 
 $payloadFiles = @(Get-PayloadFiles -PayloadRoot $payloadRoot)
 $payloadExecutable = Get-Item -LiteralPath `
-    (Join-Path $payloadRoot "SnowDesktop.exe")
+    (Join-Path $payloadRoot "Zonest.exe")
 $payloadVersion = [string]$payloadExecutable.VersionInfo.ProductVersion
 if ($payloadVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') {
     $payloadVersion = $version
@@ -418,7 +418,7 @@ try {
         kind = "steam-local-dev"
         installRootRelative = "../../.."
         dataRootRelative = ".snowdesktop/dev-data/$ProfileId"
-        launcherRelative = ".snowdesktop/dev/$BuildId/SnowDesktop.exe"
+        launcherRelative = ".snowdesktop/dev/$BuildId/Zonest.exe"
         profileId = $ProfileId
     }
     $runtimeContext | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath `

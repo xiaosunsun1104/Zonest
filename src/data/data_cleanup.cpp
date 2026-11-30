@@ -205,7 +205,8 @@ std::size_t Collect(const std::filesystem::path& data,
         {
             const auto name = path.filename().wstring();
             if (_wcsicmp(path.extension().c_str(), L".dmp") != 0 ||
-                (!name.starts_with(L"SnowDesktop_") && !name.starts_with(L"SnowDesktop.exe."))) continue;
+                (!name.starts_with(L"SnowDesktop_") && !name.starts_with(L"SnowDesktop.exe.") &&
+                    !name.starts_with(L"Zonest.exe."))) continue;
             const DWORD attributes = GetFileAttributesW(path.c_str());
             if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) continue;
             std::error_code error;

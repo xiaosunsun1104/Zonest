@@ -131,7 +131,7 @@ function New-SavedRuntimeAcceptance([string]$Root,$State,$Task,$Artifact,[string
     $selected=@()
     foreach($relative in $paths){
         if([IO.Path]::IsPathRooted($relative) -or $relative.Replace('\','/').StartsWith('.build/Release/',[StringComparison]::OrdinalIgnoreCase)){
-            throw 'Use runtime-relative paths for saved artifacts, for example -Files SnowDesktop.exe.'
+            throw 'Use runtime-relative paths for saved artifacts, for example -Files Zonest.exe.'
         }
         $null=Resolve-CandidatePath $artifact.runtime $relative
         $matches=@($artifact.manifest.files|Where-Object path -eq $relative.Replace('\','/'))
