@@ -12,6 +12,8 @@
 #include "shell/shell_launch_execution.h"
 #include "dock/dock_installed_application.h"
 
+#include <string_view>
+
 // Dock launch animation, item activation and application identity resolution.
 
 bool DesktopApp::StartDockLaunchBounce(size_t itemIndex)
@@ -359,12 +361,35 @@ DockAppIdentity DesktopApp::ReadDockAppIdentity(const std::wstring& path)
                     const wchar_t* targetExtension = PathFindExtensionW(target);
                     if (targetExtension && _wcsicmp(targetExtension, L".exe") == 0)
                     {
-                        wchar_t arguments[32768]{};
-                        if (snowdesktop::shortcut_application_rules::IsExplorerExecutable(target) &&
-                            (FAILED(shellLink->GetArguments(arguments,
-                                static_cast<int>(std::size(arguments)))) ||
-                             !snowdesktop::shortcut_application_rules::Trim(arguments).empty()))
-                            return identity;
+                        if (snowdesktop::shortcut_application_rules::IsExplorerExecutable(target))
+                        {
+                            wchar_t arguments[32768]{};
+                            if (FAILED(shellLink->GetArguments(arguments,
+                                    static_cast<int>(std::size(arguments)))))
+                                return identity;
+
+                            namespace shortcuts = snowdesktop::shortcut_application_rules;
+                            auto argument = shortcuts::Trim(arguments);
+                            if (!argument.empty())
+                            {
+                                // Explorer is only the launcher for an AppsFolder link.
+                                // Track the package window under the original Dock pin.
+                                if (argument.size() >= 2 && argument.front() == L'"' && argument.back() == L'"')
+                                    argument = argument.substr(1, argument.size() - 2);
+                                constexpr std::wstring_view appsFolderPrefix = L"shell:AppsFolder\\";
+                                if (shortcuts::StartsWithIgnoreCase(argument, appsFolderPrefix))
+                                {
+                                    const auto appId = argument.substr(appsFolderPrefix.size());
+                                    if (appId.find(L'"') == std::wstring_view::npos &&
+                                        snowdesktop::dock_app_identity_rules::IsPackagedAppId(appId))
+                                    {
+                                        identity.kind = DockAppIdentityKind::Applications;
+                                        identity.appUserModelId = ToUpperInvariant(std::wstring(appId));
+                                    }
+                                }
+                                return identity;
+                            }
+                        }
                         identity.kind = DockAppIdentityKind::Executable;
                         identity.executablePath = NormalizeDockExecutablePath(target);
                     }
